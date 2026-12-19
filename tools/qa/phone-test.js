@@ -5,6 +5,7 @@
   const blob=await resolveObjectURL(instance.src).arrayBuffer()
   assert(Buffer.from(blob).equals(fs.readFileSync('../../resources/audio/'+key+'.mp3')),key)
  }
+ assert(phoneAudio.active(),'Expected direct player on '+navigator.platform+' with '+navigator.maxTouchPoints+' touch points')
  assert(!global.instance)
  assert.equal(navigator.audioSession.type,'auto')
  assert(!ac)
@@ -26,7 +27,10 @@
  assert(!$('audioAlert').hidden)
  $('retryAudio').onclick();await flush();assert(!instance.paused)
  await checkClip('music/Atlas')
+ assert($('adventure').innerHTML.includes('Test Kakoi’s voice'))
+ assert.equal(phoneAudio.options(),'Use Web Audio')
  await atlas.act('routeAudio');assert(instance.paused)
+ assert.equal(phoneAudio.options(),navigator.platform==='iPhone'?'Use iPhone audio':'Use iPad audio')
  await atlas.act('routeAudio');await flush();await checkClip('music/Atlas')
  console.log('PASS voice test, music resume position, session release, rejected play, retry and player switching')
  await atlas.act('map');await atlas.act('sunny');story=fresh();enter('cold');await flush()

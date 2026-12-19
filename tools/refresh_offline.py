@@ -18,8 +18,12 @@ for key in data['manifest']['cast']:
     for suffix in ('','Find','Win','Fly'):
         assert (root / 'audio' / 'characters' / (key+suffix+'.mp3')).is_file()
     assert (root / 'portraits' / (key+'.jpg')).is_file()
-    raw = (root / 'models' / (key+'.glb')).read_bytes()
-    emit(key, encode(gzip.compress(raw, compresslevel=6, mtime=0)))
+    glb = root / 'models' / (key+'.glb')
+    packed = glb.with_suffix('.js')
+    if glb.exists():
+        payload = encode(gzip.compress(glb.read_bytes(), compresslevel=6, mtime=0))
+        packed.write_text('window.meadowFiles[' + json.dumps(key) + ']=' + json.dumps(payload) + ';\n', encoding='ascii')
+    assert packed.is_file(), key
 emit('settings',data)
 # One local script per clip. File pages can load scripts without cross-origin fetches.
 (offline/'audio-data.js').unlink(missing_ok=True)

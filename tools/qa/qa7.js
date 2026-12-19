@@ -1,7 +1,7 @@
 (async()=>{
  assert.equal(story.mode,'atlas')
  assert(!renderer&&!model&&!sunny&&!world)
- assert.equal(fileReads.filter(x=>/\.glb$|offline\/(Kakoi|Sunny)\.js/.test(x)).length,0)
+ assert.equal(fileReads.filter(x=>/\.glb$|models\/(Kakoi|Sunny)\.js/.test(x)).length,0)
  assert(!validSave({mode:'hunt',level:1,found:9,route:-1,fit:1}))
  assert(!validSave({mode:'constructor',level:1,found:0,route:1,fit:1}))
  assert(validSave({mode:'hunt',level:1,found:2,route:-1,fit:1}))

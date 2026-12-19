@@ -1,4 +1,5 @@
 const fs=require('fs'),assert=require('assert/strict'),vm=require('vm'),zlib=require('zlib')
+global.assetDigest=data=>require('node:crypto').createHash('sha256').update(data).digest('hex')
 global.resolveObjectURL=require('node:buffer').resolveObjectURL
 const root='../../'
 require(root+'scripts/vendor/three.js')
@@ -17,15 +18,23 @@ global.fileReads=[];global.fetch=async(path)=>{
  return new Response(fs.readFileSync(root+path))
 }
 document.head={appendChild(tag){
- assert(location.protocol==='file:')
+ assert(location.protocol==='file:'||tag.src.startsWith('resources/models/'))
  fileReads.push(tag.src);tag.remove=()=>{}
  vm.runInThisContext(fs.readFileSync(root+tag.src,'utf8'))
  tag.onload()
 }}
-const list=[...fs.readFileSync(root+'index.html','utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1])
+const list=[...fs.readFileSync(root+'index.html','utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0])
 assert.equal(list.length,21)
-if(process.argv[2]==='phone-test.js'){
- Object.defineProperty(global,'navigator',{value:{userAgent:'iPhone',audioSession:{type:'auto'}}})
+if(['phone-test.js','startup.js'].includes(process.argv[2])){
+ const profiles={
+  iphone:['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)','iPhone',5],
+  ipad:['Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)','iPad',5],
+  desktopIpad:['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15','MacIntel',5],
+  mac:['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15','MacIntel',0],
+  touchPC:['Mozilla/5.0 (Windows NT 10.0; Win64; x64)','Win32',10]
+ }
+ const [userAgent,platform,maxTouchPoints]=profiles[process.argv[3]||(process.argv[2]==='phone-test.js'?'iphone':'mac')]
+ Object.defineProperty(global,'navigator',{value:{userAgent,platform,maxTouchPoints,audioSession:{type:'auto'}}})
  global.Audio=class{
   constructor(){global.instance=this;this.paused=true;this.currentTime=0;this.history=[]}
   setAttribute(){}
@@ -55,7 +64,7 @@ await invoke(`(async()=>{
  for(let i=0;i<cast.length;i++){
   if(i)await choose(i)
   let k=cast[i].key
-  assert(Buffer.from(await modelBytes(k)).equals(fs.readFileSync('../../resources/models/'+k+'.glb')))
+  assert.equal(assetDigest(await modelBytes(k)), JSON.parse(fs.readFileSync('model-hashes.json','utf8'))[k])
   assert.equal(model.bones.length,i===5?53:52);assert.equal(model.clips.length,20)
   for(let m of model.meshes){
    let a=m.geometry.attributes

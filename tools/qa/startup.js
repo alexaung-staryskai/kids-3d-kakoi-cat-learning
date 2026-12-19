@@ -23,6 +23,7 @@ class WebKitMock {
  decodeAudioData(data,callback){calls.push(data);queueMicrotask(()=>callback({duration:1.1,raw:data}))}
 }
 window.webkitAudioContext=WebKitMock
+assert(!phoneAudio.active());assert(!global.instance)
 assert.equal(ac,undefined);assert.equal(calls.length,0)
 inside=true;$('playSound').onclick();inside=false
 await flush();assert.equal(ac.state,'running');assert.equal(desired,'Atlas');assert(channel);assert.equal(calls.length,2);assert(started>=3)
