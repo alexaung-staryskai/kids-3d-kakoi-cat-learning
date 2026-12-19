@@ -23,8 +23,8 @@
 #adventure .p5island{position:absolute;top:0;width:25%;height:49%;padding:0;display:flex;flex-direction:column;justify-content:flex-end;gap:0;background:transparent;box-shadow:none;border:none;border-radius:25%}
 .w0{left:0}.w1{left:25%}.w2{left:50%}.w3{left:75%}.w4{left:62.5%}.w5{left:37.5%}.w6{left:12.5%}
 #adventure .w4,#adventure .w5,#adventure .w6{top:49%}
-#adventure .isle{height:78%;width:100%;max-width:100%;flex-shrink:1;min-height:0;filter:drop-shadow(0 5px 0 #18778d44)}
-.p5face{position:absolute;top:20%;left:9%;border-radius:50%;padding:4px;background:#fff8d7;box-shadow:0 4px #ae6e46,0 8px 18px #2943594f;width:min(32%,10vh);transform:rotate(-8deg);overflow:hidden}
+#adventure .isle{height:78%;width:100%;max-width:100%;flex-shrink:1;min-height:0;object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 #d7ffff91) drop-shadow(0 6px 5px #176a8052)}
+.p5face{position:absolute;top:9%;left:3%;border-radius:50%;padding:4px;background:#fff8d7;box-shadow:0 4px #ae6e46,0 8px 18px #2943594f;width:min(32%,10vh);transform:rotate(-8deg);overflow:hidden}
 .p5face img{width:100%;border-radius:50%;display:block;aspect-ratio:1;object-fit:cover}
 .p5sign{border-radius:1.8em;background:#fffae9;box-shadow:0 4px #c38159,0 8px 12px #16486f29;border:3px solid #fff;position:relative;padding:.42em 1.05em .44em;margin-top:-6%;font-size:clamp(13px,min(1.65vw,2.37vh),27px)}
 .p5sign small,.p5friend small{display:block;font-size:.75em;color:#187779;margin-top:.26em}
@@ -42,7 +42,7 @@
 .p5card .p5x{position:absolute;right:11px;top:10px;z-index:1}
 .p5card>.p5go{margin:0 auto}
 .p5location{height:min(18vh,170px);margin:6px auto}
-#adventure .p5location svg{height:100%}
+#adventure .p5location .isle{height:100%;width:auto;object-position:center;filter:drop-shadow(0 5px 5px #8f532d29)}
 .p5grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:1.4em auto .2em}
 #adventure .p5friend{font-size:.95em;flex:1;justify-content:flex-start;display:flex;text-align:left;padding:.46em .62em;gap:.6em;width:100%;background:white;border-color:#ffdf99;min-height:3.7em;box-shadow:0 4px #c4875b;border-radius:1.15em}
 .p5friend img,.p5answers img{max-width:3em;border-radius:50%;aspect-ratio:1;object-fit:cover}
@@ -84,7 +84,7 @@
  #adventure .p5island{position:relative;inset:auto;width:100%;height:100%;min-height:0}
  .p5line{display:none}
  #adventure .w6{grid-column:1/3;width:50%;margin:auto}
- .p5face{width:min(29%,6vh);left:10%}
+ .p5face{width:min(29%,6vh);left:max(3%,calc(50% - 10.5vh))}
  .p5sign{font-size:clamp(13px,3.85vw,22px);padding:.32em .7em}
  #adventure .p5friend{font-size:13px;padding:.35em .42em;gap:4px}
  #adventure .p5grid .p5friend svg{width:14px}
@@ -101,7 +101,7 @@
  .p5ocean .p5middle,.p5location{display:none}
  .p5archipelago{min-height:245px;max-height:none}
  .p5sign{font-size:12px;padding:.3em .78em}
- .p5face{left:15%}
+ .p5face{left:5%}
  #adventure button{min-height:36px;padding:.32em .76em}
  #adventure .p5round{min-width:36px}
  .p5dock{bottom:14px}

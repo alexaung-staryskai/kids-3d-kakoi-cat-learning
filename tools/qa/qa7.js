@@ -1,5 +1,14 @@
 (async()=>{
  assert.equal(story.mode,'atlas')
+ for (const [index, name] of ['meadow','alphabet','candy','dinosaur','rainbow','starry','velvet'].entries()) {
+   const path = 'resources/islands/' + name + '.webp'
+   assert(islandArt(index).includes('src="' + path + '"'))
+   const image = sharp(fs.readFileSync('../../' + path))
+   const info = await image.metadata()
+   assert(info.width === 548 && info.height === 420 && info.hasAlpha)
+   await image.raw().toBuffer()
+ }
+ console.log('PASS all seven map destinations have transparent, decodable artwork')
  assert(!renderer&&!model&&!sunny&&!world)
  assert.equal(fileReads.filter(x=>/\.glb$|models\/(Kakoi|Sunny)\.js/.test(x)).length,0)
  assert(!validSave({mode:'hunt',level:1,found:9,route:-1,fit:1}))

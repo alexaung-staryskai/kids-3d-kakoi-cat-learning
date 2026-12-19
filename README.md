@@ -1,6 +1,6 @@
 # Whisker Wonderland · Kakoi Cat & Friends
 
-Phase 7 · Release candidate 2 · Full game · 19 December 2026
+Phase 7 · Plush world map · Full game · 19 December 2026
 
 Phases 1–6 are approved. Phase 7 is in device review. See [QA.md](QA.md) for the iPad and iPhone tests, measured improvements and remaining checks.
 
@@ -9,6 +9,8 @@ This download is complete. Extract the entire ZIP into a fresh folder, keep its 
 **toys.html** opens the optional interactive plush toy viewer. The game and viewer share the same toy models.
 
 ## Phase 7 changes
+
+The world map and island previews share seven transparent felt illustrations in `resources/islands/`. Keep this folder alongside the other game resources. The routes, stories, sticker progress and audio are unchanged.
 
 The map opens before the 3D models load. Selecting a scene downloads its characters. If a model fails to load, choose Back to map and try again. On slower devices the game can lower the 3D drawing resolution and restore it when performance improves. Camera zoom still starts at 0.75×. The loading bar sits above the controls, and foreground scenery clears during the quiz.
 
