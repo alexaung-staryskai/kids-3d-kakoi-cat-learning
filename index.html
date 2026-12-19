@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="styles/storybook.css">
 <link rel="stylesheet" href="styles/adventure.css">
 <link rel="stylesheet" href="styles/presentation.css">
+<link rel="stylesheet" href="styles/audio.css">
 </head>
 <body>
 <canvas aria-label="Whisker Meadow. Move with the arrow keys or tap a path."></canvas>
@@ -36,9 +37,30 @@
 <div class="row"><button id="fieldMusic">♫ Music on</button><button id="worldMap">World map</button><button id="bookHome">Storybook</button><button id="again">Start over</button><button id="centre">Centre camera</button><button id="close" class="main">Resume</button></div>
 </section></div>
 <div class="cover" id="loading"><div><img id="coverpic" alt=""><h1>Whisker Meadow</h1><small id="note">Getting the trail ready</small><progress id="progress" max="100" value="10"></progress></div></div>
+<section id="welcome" aria-labelledby="welcomeTitle">
+ <div class="helloCard">
+  <div class="welcomeFriends"><img alt="Kakoi" src="resources/portraits/Kakoi.jpg"><img alt="Sunny" src="resources/portraits/Sunny.jpg"></div>
+  <small>Kakoi Cat &amp; Friends</small>
+  <h1 id="welcomeTitle">Whisker Wonderland</h1>
+  <div class="audioStatus"><span id="welcomeLabel" role="status">Getting the map ready</span><span id="welcomePercent">0%</span></div>
+  <progress id="welcomeMeter" aria-label="Game loading" value="0" max="100"></progress>
+  <div id="welcomeActions" hidden>
+   <button id="playSound"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg> Play with sound</button>
+   <button id="playQuiet">Play without sound</button>
+  </div>
+  <button id="reloadGame" hidden>Try again</button>
+ </div>
+</section>
+<output id="audioMonitor" hidden aria-live="off"></output>
+<div id="clipBox" role="status" hidden>
+ <div class="audioStatus"><span id="clipText">Loading sound</span><span id="clipPercent"></span></div>
+ <progress aria-label="Sound loading" id="clipMeter" max="100" value="0"></progress>
+</div>
+<div id="audioAlert" role="status" hidden><span id="audioProblem"></span><button id="retryAudio">Retry sound</button><button aria-label="Dismiss" id="dismissAudio">×</button></div>
 <div id="storyFX" aria-hidden="true"></div>
 <script src="scripts/vendor/three.js"></script>
 <script src="scripts/resources.js"></script>
+<script src="scripts/expressions.js"></script>
 <script src="scripts/load.js"></script>
 <script src="scripts/physics.js"></script>
 <script src="scripts/felt.js"></script>
@@ -48,6 +70,7 @@
 <script src="scripts/stage.js"></script>
 <script src="scripts/soundscape.js"></script>
 <script src="scripts/presentation.js"></script>
+<script src="scripts/screen-audio.js"></script>
 <script src="scripts/score.js"></script>
 <script src="scripts/story.js"></script>
 <script src="scripts/islands.js"></script>

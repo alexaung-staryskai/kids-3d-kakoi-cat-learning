@@ -17,13 +17,14 @@ async function readCharacter(s){
  let mat=g.materials[p.material],m=mat.pbrMetallicRoughness
  let material=new T.MeshStandardMaterial({vertexColors:true,side:mat.doubleSided?T.DoubleSide:T.FrontSide,roughness:m.roughnessFactor,metalness:m.metallicFactor,map:textures[m.baseColorTexture?.index]||null})
  if(typeof presentation!=='undefined')presentation.plush(material,mat.name)
- let mesh=new T.SkinnedMesh(geo,material);mesh.bind(skel,new T.Matrix4());mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;group.add(mesh);return mesh})
+ let mesh=new T.SkinnedMesh(geo,material);mesh.name=mat.name;mesh.bind(skel,new T.Matrix4());mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;group.add(mesh);return mesh})
  let clips=g.animations.map(a=>new T.AnimationClip(a.name,-1,a.channels.map(c=>{
  let {node,path}=c.target,S=a.samplers[c.sampler],type=path=='rotation'?T.QuaternionKeyframeTrack:T.VectorKeyframeTrack
  return new type(g.nodes[node].name+'.'+({translation:'position',rotation:'quaternion',scale:'scale'})[path],access(S.input).array,access(S.output).array)
  })))
  let mixer=new T.AnimationMixer(group)
- return {group,bones,skel,meshes,clips,mixer,textures,tri:meshes.reduce((a,b)=>a+b.geometry.index.count/3,0)}
+ const muzzle=fitMuzzle(meshes,bones)
+ return {group,bones,skel,meshes,clips,mixer,textures,muzzle,tri:meshes.reduce((a,b)=>a+b.geometry.index.count/3,0)}
 }
 function lighting(scene){
  scene.add(new T.HemisphereLight(0xfff9f4,0xffe2d3,1.64))

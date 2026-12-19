@@ -222,7 +222,7 @@ function makeForest(){
  const shadows=[0,1].map(i=>bit(stage,new T.MeshBasicMaterial({map:world.blob.material.map,transparent:true,depthWrite:false,opacity:.84}),0,.042,0,1.15,.68,1,new T.PlaneGeometry(2,2)).rotateX(-Math.PI/2))
  let lastGate=0
  function draw(dt,ctx){
-  const {step,route,mask,guest,skill,won,recent,wrong,elapsed}=ctx
+  const {step,route,mask,guest,skill,won,recent,hitAge,wrong,elapsed}=ctx
   showProp(skill,ctx.done,won,elapsed)
   let duo=skill===null&&step>=3,found=step===2,night=route===1&&found
   const aspect=innerWidth/innerHeight,half=(found?1:presentation.pull())*Math.max(innerHeight<480?3.88:found||duo?3.32:3.07,(duo?3.03:found?2.48:2.11)/aspect)
@@ -252,10 +252,12 @@ function makeForest(){
   hinges.forEach((o,i)=>o.rotation.y=(i?-1:1)*1.54*(1-Math.cos(Math.PI*lastGate))*.5)
   let party=won||step>=10,happy=party||recent
   let x=duo?-1.59:step===0||skill!==null?-.93:0
-  let hop=happy&&!presentation.reduced()?.21*Math.abs(Math.sin(elapsed*6))*Math.max(0,1-elapsed*.42):0
-  let pose=happy?'Happy':skill===2?'Sad':wrong?'Look':found?'TrailWalk':step===0?'Sad':step===1?'Invite':step===5?'Wave':'Idle'
+  const star=recent&&skill===null
+  let hop=happy&&!star&&!presentation.reduced()?.21*Math.abs(Math.sin(elapsed*6))*Math.max(0,1-elapsed*.42):0
+  let pose=star&&!presentation.reduced()?'Celebrate':happy?'Happy':skill===2?'Sad':wrong?'Look':found?'TrailWalk':step===0?'Sad':step===1?'Invite':step===5?'Wave':'Idle'
   if(step===5)x+=.46*ease(elapsed/.97)
   if(step>=6)x=-1.15
+  if(star&&hitAge<=dt&&model.storyAction===model.actions.Celebrate)model.storyAction=null
   storyPose(model,pose,dt,x,.043+hop,0,duo?.29:0,0)
   shadows[0].position.x=x;shadows[0].material.opacity=.91-hop*1.65;shadows[1].visible=duo
   if(guest){

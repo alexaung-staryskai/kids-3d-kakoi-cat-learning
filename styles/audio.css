@@ -1,0 +1,29 @@
+#welcome{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:18px;overflow:auto;touch-action:pan-y;background:url(../resources/water.svg),radial-gradient(ellipse at 48% -20%,#fffae0,#aaece8 52%,#62ccdf)}
+.helloCard{width:min(94vw,570px);border-radius:40px;padding:clamp(24px,5vmin,42px) clamp(24px,6vmin,53px);border:6px solid #fffcf2;outline:2px dashed #e3b877;outline-offset:-14px;background:radial-gradient(ellipse at top,#fffdf6,#fff1cd);box-shadow:0 7px #e2ae74,0 12px #985968,0 32px 40px #23657942;text-align:center;color:#2b3956}
+.welcomeFriends{display:flex;justify-content:center;align-items:center;margin:0 auto 22px}
+.welcomeFriends img{width:clamp(66px,15vmin,108px);border-radius:50%;border:5px solid #fff;box-shadow:0 4px #cd925b,0 9px 12px #63442730;transform:rotate(-9deg)}
+.welcomeFriends img+img{transform:rotate(9deg);margin-left:-9px}
+.helloCard small{color:#20767e;font-size:clamp(11px,1.8vmin,15px);letter-spacing:.15em}
+.helloCard h1{font:bold clamp(31px,6.8vmin,48px)/1.02 Georgia,serif;margin:10px 0 26px;letter-spacing:-.038em;text-shadow:0 3px #f8d590;color:#273750}
+.audioStatus{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;font-size:15px}
+#clipBox progress,#welcome progress{display:block;appearance:none;-webkit-appearance:none;background:#e4d8bf;accent-color:#17888a;width:100%;height:13px;border:0;border-radius:999px;overflow:hidden;margin:9px 0 0}
+#clipBox progress::-webkit-progress-bar,#welcome progress::-webkit-progress-bar{background:#e4d8bf}
+#clipBox progress::-webkit-progress-value,#welcome progress::-webkit-progress-value{background:linear-gradient(90deg,#1c8887,#42c2a0);border-radius:99px;transition:width .12s}
+#welcomeActions{display:flex;flex-direction:column;gap:15px;align-items:center;margin-top:24px}
+#welcome button{min-height:44px;font-size:16px;line-height:1.1}
+#playSound,#retryAudio{background:linear-gradient(#fc7285,#dc3a5a);border:3px solid #fffcf0;color:white;box-shadow:0 5px #a0304b,0 9px 13px #a1494426}
+#welcome #playSound{font-size:clamp(18px,3vmin,23px);padding:14px 24px}
+#welcome #playQuiet{background:transparent;box-shadow:none;border-color:transparent;color:#156b76;padding:6px 12px}
+#clipBox,#audioAlert{position:fixed;z-index:16;left:50%;transform:translateX(-50%);border:3px solid #fffdf4;background:#fff7dc;color:#243651;border-radius:19px;box-shadow:0 4px #c89360,0 6px 16px #53323730}
+#clipBox{bottom:max(13px,env(safe-area-inset-bottom));width:min(240px,64vw);padding:8px 16px;pointer-events:none}
+#clipBox .audioStatus{font-size:13px}
+#clipBox progress{height:6px;margin-top:5px}
+#audioAlert{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:center;top:14%;padding:10px 14px;width:max-content;max-width:95vw}
+#audioAlert button{min-height:40px;padding:5px 11px}
+#reloadGame{margin:1em auto}
+@media(max-height:530px){
+ .helloCard{padding:20px 34px}.welcomeFriends{margin-bottom:8px}.welcomeFriends img{max-width:49px;border-width:2px}
+ .helloCard h1{margin:4px auto 12px;font-size:29px}#welcomeActions{margin-top:13px;flex-direction:row;justify-content:center;gap:6px}
+ #welcome #playSound{padding:7px 14px;font-size:16px}#welcome #playQuiet{font-size:14px}
+}
+#audioMonitor{position:fixed;pointer-events:none;bottom:3px;left:4px;z-index:45;max-width:96vw;background:#153349;color:white;font:600 13px/1.25 monospace;border-radius:10px;padding:5px 9px}

@@ -1,13 +1,14 @@
 // A strawberry is kept independently of the current story checkpoint.
 const stickerKey='whisker.stickers.sunny'
 let hasBerry=false
+let voicePending=false
 let sunny,set,story={mode:'cover'},saved=null,voiceID=0,voiceSource=null
 const storageKey='whisker.sunny.1',inField=()=>['free','trail'].includes(story.mode)
 const chapters=['','The chilly picnic','Pick a path','Three little sounds','Make the sun','Sunny’s surprise','Our page']
 const phaseNum={cold:1,unfold:1,trail:2,hunt:3,make:4,place:4,blend:4,rise:5,sunny:5,page:6}
 const age=()=>t-story.since
 function stopNarration(){
- voiceID++
+ voiceID++;voicePending=false
  story.env=null;story.spoken=''
  if(voiceSource){try{voiceSource.stop()}catch{}voiceSource=null}
  story.talking=0;story.lineAt=0
@@ -19,16 +20,20 @@ async function say(text,clip,who=0){
  const stamp=voiceID
  clip=scriptMap[text]||clip
  story.speaker=who
- if(!ac||!recordings[clip])return
+ if(!ac)return
+ voicePending=true
  try{
-  let b=await ac.decodeAudioData(audioCopy(recordings[clip]))
+  const folder=clip.endsWith('Win')?'characters':'story'
+  let b=await screenAudio.get(folder,clip)
   if(voiceID!==stamp)return
-  voiceSource=ac.createBufferSource();voiceSource.buffer=b;voiceSource.connect(ac.destination);story.spoken=clip;story.env=speechCurves[clip];story.lineAt=ac.currentTime
+  voiceSource=ac.createBufferSource();voiceSource.buffer=b;voiceSource.connect(screenAudio.output());story.spoken=clip;story.env=speechCurves[clip]||envelopes[clip];story.lineAt=ac.currentTime
   voiceSource.onended=()=>{if(voiceID===stamp){story.talking=0;story.env=null;voiceSource=null}}
   voiceSource.start()
   if(clip==='SUNblend')story.blendClock=story.lineAt
   story.talking=t+b.duration;syncScore()
- }catch{}
+ }catch(err){
+  if(voiceID===stamp)screenAudio.failed(err,()=>{if(stamp===voiceID)say(text,clip,who)})
+ }finally{if(voiceID===stamp)voicePending=false}
 }
 function chime(n=0){sound([523,659,784,1047][n%4],.28,.032,[530,668,798,1056][n%4])}
 function checkpoint(){
@@ -126,6 +131,7 @@ function enter(m){
  $('playfield').hidden=true;$('story').hidden=false;$('story').dataset.scene=m
  set.root.visible=true;model.group.visible=true;model.group.rotation.set(0,0,0);model.group.scale.setScalar(1)
  world.fly.visible=false;world.buttons.forEach(o=>o.b.visible=o.ring.visible=false)
+ if(m==='cover')screenAudio.warm('story','story_opening')
  if(m==='hunt')story.pop=-10
  if(m==='rise'){story.catch=0;story.song=false}
  if(m==='make'){story.fit=story.fit||0}
@@ -258,14 +264,17 @@ function storyPose(r,name,dt,x,y,z,yaw,who){
  }
  if(r.q){r.map.Jaw.quaternion.copy(r.q);r.map.Gasp.quaternion.copy(r.gq)}
  r.mixer.update(dt);r.q=r.map.Jaw.quaternion.clone();r.gq=r.map.Gasp.quaternion.clone()
+ let level=0,round=0
  if(story.talking>t&&story.speaker===who){
-  const open=speechLevel()*(name==='Sad'?.165:.238)
-  for(const b of ['Jaw','Gasp'])r.map[b].rotation.x=open
+  ;[level,round]=speechShape(voiceSource?.buffer,ac.currentTime-story.lineAt,speechLevel(),story.spoken)
+  for(const b of ['Jaw','Gasp'])r.map[b].rotation.x=level*(name==='Sad'?.165:.238)
  }
+ r.muzzle.deform(name,dt,level,round)
  presentation.react(r,name,who)
  r.group.position.set(x,y,z);r.group.rotation.set(0,yaw,0)
 }
 function sequence(){
+ if(voicePending)return
  const a=age(),m=story.mode
  if(m==='hunt'&&story.last>=0&&t>story.nextClue&&story.talking<=t){
   story.last=-1;story.message='';paint();replay(false)

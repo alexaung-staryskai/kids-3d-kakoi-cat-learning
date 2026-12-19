@@ -70,6 +70,7 @@ function hitButterfly(e){
 }
 function findButterfly(){
  if(discovery.found||finishTime)return
+ delete p.star
  stopPrompt();stopLine();stopNarration()
  Object.assign(discovery,{found:true,active:true,pending:false,started:t,spoken:false,point:target,auto:automatic})
  p.vx=p.vz=p.speed=p.buffer=p.land=0
@@ -114,4 +115,32 @@ function closeUp(){
  if(!discovery.active)return 0
  const age=t-discovery.started
  return ease(age/.49)*ease((3.04-age)/.48)
+}
+
+// Trail stars borrow the butterfly's happy pose. Let the first jump land,
+// then turn towards the player for a beat without losing their destination.
+function starMoment(){
+ if(discovery.active)return
+ p.star={since:0,stage}
+ if(p.ground)startStar()
+}
+function startStar(){
+ p.star.since=t
+ p.vx=p.vz=p.speed=p.land=0
+ if(!presentation.reduced())presentation.win(true)
+}
+function starTick(h){
+ if(!p.star||!p.ground)return false
+ if(!p.star.since)startStar()
+ const age=t-p.star.since
+ if(age<1.03){simulate(p,h,0,0,false);return true}
+ const last=p.star.stage===3
+ delete p.star
+ if(last){story.route=route;enter('hunt');return true}
+ return false
+}
+function starFocus(){
+ if(!p.star?.since||presentation.reduced())return 0
+ const age=t-p.star.since
+ return .67*ease(age/.29)*ease((1.03-age)/.28)
 }

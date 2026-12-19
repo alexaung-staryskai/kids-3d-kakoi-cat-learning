@@ -20,6 +20,11 @@ for key in data['manifest']['cast']:
     assert (root / 'portraits' / (key+'.jpg')).is_file()
     raw = (root / 'models' / (key+'.glb')).read_bytes()
     emit(key, encode(gzip.compress(raw, compresslevel=6, mtime=0)))
-audio = {p.relative_to(root/'audio').as_posix(): encode(p.read_bytes()) for p in sorted((root/'audio').rglob('*.mp3'))}
-emit('audio-data', {'audio':audio, 'data':data})
-print('Updated offline resources for',len(data['manifest']['cast']),'models and',len(audio),'audio files.')
+emit('settings',data)
+# One local script per clip. File pages can load scripts without cross-origin fetches.
+(offline/'audio-data.js').unlink(missing_ok=True)
+(offline/'sound').mkdir(exist_ok=True)
+audio=sorted((root/'audio').rglob('*.mp3'))
+for p in audio:
+    emit('sound/'+p.parent.name+'-'+p.stem,encode(p.read_bytes()))
+print('Updated offline resources for',len(data['manifest']['cast']),'models and',len(audio),'independent clips.')

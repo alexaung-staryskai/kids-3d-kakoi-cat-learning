@@ -1,6 +1,6 @@
 // Music, dialogue, environmental loops and short tactile sounds are independent.
 const soundscape=(()=>{
- const raw={},cache={},prefs={nature:true,fx:true,motion:!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
+ const prefs={nature:true,fx:true,motion:!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
  try{const s=JSON.parse(localStorage.getItem('whisker.presentation'));for(const k in prefs)if(typeof s?.[k]==='boolean')prefs[k]=s[k]}catch{}
  let bus,bed,desired='',stamp=0,lastVolume='',stepAt=0,water=0,profile='Grove',noise
  const samples=new Set()
@@ -19,7 +19,7 @@ const soundscape=(()=>{
  function create(){
   if(!ac?.createBuffer||bus)return
   bus=ac.createGain();bed=ac.createGain()
-  for(let node of [bus,bed]){node.gain.value=0;node.connect(ac.destination)}
+  for(let node of [bus,bed]){node.gain.value=0;node.connect(screenAudio.output())}
   noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate)
   let data=noise.getChannelData(0)
   for(let j=0;j<data.length;j++)data[j]=Math.random()*2-1
@@ -31,19 +31,16 @@ const soundscape=(()=>{
    const prev=current;current=null
    prev.g.gain.setTargetAtTime(0,ac.currentTime,.16);prev.src.stop(ac.currentTime+.84)
   }
-  if(!name||!raw[name])return
+  if(!name)return
   try{
-   if(!cache[name])cache[name]=ac.decodeAudioData(raw[name].slice(0))
-   const buffer=await cache[name]
+   const buffer=await screenAudio.get('ambience',name)
    if(id!==stamp)return
    const src=ac.createBufferSource(),g=ac.createGain()
    src.buffer=buffer;src.loop=true;src.loopEnd=Math.min(buffer.duration,24)
    g.gain.value=0;src.connect(g);g.connect(bed)
    src.onended=()=>{src.disconnect();g.disconnect()}
    src.start();g.gain.setTargetAtTime(1,ac.currentTime,.42);current={src,g}
-   // Don't retain every decoded stereo track on mobile.
-   for(const k of Object.keys(cache))if(k!==name)delete cache[k]
-  }catch{if(id===stamp)console.warn('Ambient sound unavailable',name)}
+  }catch(err){if(id===stamp)screenAudio.failed(err,()=>{if(id===stamp){desired='';sync()}})}
  }
  function active(){return enabled&&!document.hidden&&!paused&&!loading&&!['break','stop'].includes(story.mode)}
  function sync(){
@@ -62,7 +59,7 @@ const soundscape=(()=>{
    for(const s of samples){try{s.stop()}catch{}}
    samples.clear()
   }
-  let name=prefs.nature&&enabled?ambient():''
+  let name=prefs.nature&&audible?ambient():''
   if(name!==desired)change(name)
  }
  function emit(key,n=0){
@@ -120,5 +117,5 @@ const soundscape=(()=>{
    if(!(p.x>.4&&Math.abs(p.z-15)<1.58))emit('step',Math.round(t*4)%2)
   }
  }
- return {raw,prefs,toggle,sync,emit,stride,forest:night=>profile=night?'Night':'Grove'}
+ return {prefs,toggle,sync,emit,stride,forest:night=>profile=night?'Night':'Grove'}
 })()

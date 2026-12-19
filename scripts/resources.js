@@ -3,8 +3,6 @@
 // siblings in most browsers, so they use the generated offline data copies.
 const directFile = location.protocol === 'file:'
 const cast = []
-const recordings = Object.create(null)
-const scoreData = Object.create(null)
 let scriptMap, cueInfo, speechCurves, envelopes
 const pendingModels = new Map()
 
@@ -12,13 +10,16 @@ function offlineBlock(name) {
   return new Promise((resolve, reject) => {
     const tag = document.createElement('script')
     tag.src = 'resources/offline/' + name + '.js'
+    const timer=setTimeout(()=>tag.onerror(),20000)
     tag.onload = () => {
+      clearTimeout(timer)
       tag.remove()
       const data = window.meadowFiles[name]
       delete window.meadowFiles[name]
-      resolve(data)
+      if(data==null)reject(new Error('Missing offline data '+name));else resolve(data)
     }
     tag.onerror = () => {
+      clearTimeout(timer)
       tag.remove()
       reject(new Error('Please extract the entire folder. Missing ' + tag.src))
     }
@@ -49,31 +50,19 @@ async function modelBytes(key) {
 }
 async function prepareResources() {
   if (directFile) window.meadowFiles = Object.create(null)
-  const packed = directFile ? await offlineBlock('audio-data') : null
+  const packed = directFile ? await offlineBlock('settings') : null
   const config = await Promise.all(['manifest','script','music','mouth','speech'].map(
-    name => packed ? packed.data[name] : nativeFile('data/' + name + '.json', true)))
+    name => packed ? packed[name] : nativeFile('data/' + name + '.json', true)))
   const [manifest] = config
   ;[,scriptMap,cueInfo,speechCurves,envelopes] = config
-  // Load the two opening characters only. Other friends load upon selection.
+  for (const key of manifest.cast) {
+    cast.push({key,pic:'resources/portraits/'+key+'.jpg',audio:['','Win','Fly','Find'].map(s=>key+s)})
+  }
+  screenAudio.bootStep('Opening Whisker Wonderland')
+  // Keep the first two rigs ready. No story or friend audio belongs to the map.
   const first = manifest.cast.slice(0,2).map(async key => {
     pendingModels.set(key, await readModel(key))
+    screenAudio.bootStep('Getting the friends ready')
   })
-  const audio = async path => packed ? unpack(packed.audio[path]).buffer : nativeFile('audio/' + path)
-  const tasks = []
-  for (const key of manifest.cast) {
-    const member = {key, pic:'resources/portraits/' + key + '.jpg', audio:[]}
-    cast.push(member)
-    for (const [i,suffix] of ['', 'Win', 'Fly', 'Find'].entries()) {
-      tasks.push(audio('characters/' + key + suffix + '.mp3').then(data => member.audio[i] = data))
-    }
-  }
-  for (const [folder,names,target] of [['music',Object.keys(cueInfo),scoreData],['story',manifest.voices,recordings]]) {
-    for (const name of names) tasks.push(audio(folder + '/' + name + '.mp3').then(data => target[name] = data))
-  }
-  for(const key of ['Grove','Brook','Night','Coast']){
-    tasks.push(audio('ambience/'+key+'.mp3').then(b=>soundscape.raw[key]=b))
-  }
-  await Promise.all([...first,...tasks])
+  await Promise.all([...first,screenAudio.mapSounds()])
 }
-// Web Audio takes ownership of a buffer passed to decodeAudioData.
-function audioCopy(buffer) { return buffer.slice(0) }

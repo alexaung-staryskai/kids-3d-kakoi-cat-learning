@@ -10,10 +10,11 @@ function toggleScore(){
  syncScore()
 }
 function syncScore(){
+ if(!screenAudio.active())return
  soundscape.sync()
  if(!ac||!ac.createGain)return
  let cue=enabled&&musicOn&&!document.hidden&&!paused?cues[story.mode]||'':''
- if(!musicBus){musicBus=ac.createGain();musicBus.gain.value=0;musicBus.connect(ac.destination)}
+ if(!musicBus){musicBus=ac.createGain();musicBus.gain.value=0;musicBus.connect(screenAudio.output())}
  const phonics=/^[SUN](?:sound|lesson|name)$/.test(story.spoken||'')||
   (story.spoken==='story_snake'&&ac.currentTime-story.lineAt<1.66)
  const level=!cue?0:(story.mode==='blend'||phonics&&story.talking>t)?.022:(line||story.talking>t)?.105:.33
@@ -29,7 +30,7 @@ function syncScore(){
   old.s.stop(ac.currentTime+(cue?.82:.16))
  }
  if(!cue)return
- ac.decodeAudioData(audioCopy(scoreData[cue])).then(b=>{
+ screenAudio.get('music',cue).then(b=>{
   if(id!==switchId)return
   const s=ac.createBufferSource(),g=ac.createGain(),dur=cueInfo[cue][0]
   // Some decoders retain MP3 encoder padding. Honor the length of the WAV master.
@@ -39,7 +40,7 @@ function syncScore(){
   s.connect(g);g.connect(musicBus)
   s.onended=()=>{s.disconnect();g.disconnect()}
   s.start(0,pad);channel={s,g}
- }).catch(()=>{if(id===switchId)console.warn('Music unavailable',cue)})
+ }).catch(err=>{if(id===switchId)screenAudio.failed(err,()=>{if(id===switchId){desired='';syncScore()}})})
 }
 function speechLevel(){
  if(!story.env||!ac||!story.env.length||story.talking<=t)return 0

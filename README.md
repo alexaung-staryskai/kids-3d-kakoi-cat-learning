@@ -1,12 +1,24 @@
 # Whisker Wonderland · Kakoi Cat & Friends
 
-Phase 6 · Review build 1 · 19 December 2026
+Phase 6 · Review build 3 · 19 December 2026
 
 Phases 1–5 are approved. Phase 6 is ready for review. Phase 7 covers independent device testing and optimisation.
 
-Extract the entire ZIP, keep its folders together and open **index.html** in a modern WebGL 2 browser. The game opens on the world map. Choose an island, Friends, Stickers or Free play. The game also works on an ordinary static web host under any folder. No installation, account, internet connection or build step is required for local play.
+Extract the entire ZIP, keep its folders together and open **index.html** in a modern WebGL 2 browser. Wait for the progress bar to reach 100%, then tap **Play with sound** to start the map music and coastal ambience. Choose **Play without sound** for quiet play. Choose an island, Friends, Stickers or Free play. The game also works on an ordinary static web host under any folder. No installation, account, internet connection or build step is required for local play.
 
 **toys.html** opens the optional interactive plush toy viewer. The game and viewer share the same toy models.
+
+## Speech and star reactions
+
+Start Sunny’s story in Whisker Meadow to see her worried expression. Unfold the blanket to watch Kakoi speak. Their lips follow the timing and tonal changes of the recordings. Each character keeps the original closed smile at rest. The new mouth shapes run in the game through `scripts/expressions.js`. Standalone GLB files retain the original rig.
+
+Collect the three trail stars to see the happy butterfly pose. Kakoi turns toward you after landing, celebrates briefly and continues along the path. The last star leads to the sound hunt. Tapping the flowers or fireflies in Alphabet Forest also triggers the happy pose.
+
+## Sound loading
+
+The map prepares two audio files at launch. Each screen requests its own music, ambience and speech as needed. A smaller progress bar appears when preparing new sounds. The story waits for narration to load. Tap **Retry sound** if a download fails or **Tap to resume sound** if the browser pauses playback. The music, nature and action switches keep their individual settings. Choosing Play with sound turns music back on if all three were off.
+
+To check playback on a web host, add `?soundcheck` to the game URL. The small readout shows the audio context, current soundtrack and game output level. The peak during narration includes background sounds. It measures the mix inside the browser, without using the microphone.
 
 ## Phase 6 highlights
 
@@ -34,7 +46,9 @@ Extract the entire ZIP, keep its folders together and open **index.html** in a m
 
 ## Review checks
 
-Hosted and direct-file simulations covered both episodes, all 12 character activities, both routes at each learning level, 14 stickers, sound selection, settings, animation, movement and saved progress. Live browser testing covered desktop and phone-size layouts, the full firefly route, the start of Sunny’s story, free play and restoring settings after reload. The new audio files passed decoding and signal checks. Final listening on phone and tablet speakers and on-device performance testing remain open.
+Build 3 passed web and offline simulations for all 12 characters, the original smile, six other poses, speech and all three star reactions on both paths and in Alphabet Forest. Browser checks covered the picnic dialogue and the brook route through to the sound hunt.
+
+In build 2 on desktop Safari and Chrome, a local web server delivered only Atlas and Coast at launch. After one click the map produced an audio signal. Opening Whisker Meadow and starting Sunny’s story switched the music and played the opening line. Simulations of web and offline play covered delayed and failed narration, retry, screen changes, both stories, character activities, settings, movement and progress. Phone and tablet speaker checks remain open.
 
 ## Project layout
 

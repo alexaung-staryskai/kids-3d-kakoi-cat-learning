@@ -7,28 +7,30 @@ let orbit=0,angle=0,yaw=0,pitch=0,mode='',act,gesture='',remain=0,hintUntil=6,fi
 let ac,source,enabled=true,line=null,epoch=0
 const vec3=(x,y,z)=>new T.Vector3(x,y,z),eye=vec3(0,0,0),aim=vec3(0,0,0)
 const hint=(s,d=3)=>{$('hint').textContent=s;$('hint').hidden=false;hintUntil=t+d}
-function unlock(){
- if(!enabled||!window.AudioContext)return
- if(!ac)ac=new AudioContext()
- if(ac.state==='suspended'&&!paused)ac.resume().catch(()=>{})
+function unlock(){screenAudio.unlock()}
+function reflectSound(){
+ $('waves').setAttribute('d',enabled?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 9 6 6m-6 0 6-6')
+ $('audio').setAttribute('aria-pressed',String(enabled))
+ if(!enabled)screenAudio.dismiss()
 }
 function sound(hz,d=.146,v=.06,to=hz){
  if(!ac||!enabled||paused||!soundscape.prefs.fx)return
  let a=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime
  a.frequency.value=hz;a.frequency.exponentialRampToValueAtTime(to,now+d)
  g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(v,now+.014);g.gain.exponentialRampToValueAtTime(.0001,now+d)
- a.connect(g);g.connect(ac.destination);a.start();a.stop(now+d+.01)
+ a.connect(g);g.connect(screenAudio.output());a.start();a.stop(now+d+.01)
 }
 function stopLine(){epoch++;if(source){source.stop();source=null}line=null}
 async function speak(win=false,fly=false,find=false){
  stopPrompt()
  stopLine();let stamp=epoch
  let env=envelopes[cast[idx].key+(find?'Find':fly?'Fly':win?'Win':'')],duration=env.length/48
- let raw=cast[idx].audio[find?3:fly?2:win?1:0],buffer
- try{if(enabled&&ac)buffer=await ac.decodeAudioData(audioCopy(raw))}catch{}
+ let key=cast[idx].audio[find?3:fly?2:win?1:0],buffer
+ try{if(enabled&&ac)buffer=await screenAudio.get('characters',key)}
+ catch(err){if(stamp===epoch)screenAudio.failed(err,()=>{if(stamp===epoch)speak(win,fly,find)})}
  if(stamp!==epoch)return
- if(buffer){source=ac.createBufferSource();source.buffer=buffer;source.connect(ac.destination);source.start();duration=buffer.duration}
- line={fly,find,start:buffer?ac.currentTime:t,buffer:!!buffer,env,duration}
+ if(buffer){source=ac.createBufferSource();source.buffer=buffer;source.connect(screenAudio.output());source.start();duration=buffer.duration}
+ line={fly,find,key,start:buffer?ac.currentTime:t,buffer:!!buffer,env,duration}
  if(!fly&&!find)hint(win?'Amazing, you did it!':"Hello friends! I’m "+full[idx]+"!",duration+.45)
 }
 function face(name,d){
@@ -42,7 +44,10 @@ function overlay(panel){
  document.querySelector('main').inert=!!panel
  for(let k of ['help','select','finish'])$(k).hidden=k!==panel
  $('again').hidden=panel==='select';$('centre').hidden=panel!=='help';$('close').textContent=panel==='select'?'Back':panel==='finish'?'Explore':'Resume'
- if(ac){if(paused)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{})}
+ // Pausing stops the current voices. Never suspend the shared device while
+ // changing models, as the following resume may be outside a user gesture.
+ if(paused)stopLine()
+ if(ac&&screenAudio.active())syncScore()
  if(panel){stopNarration();if(story.mode==='trail')checkpoint()}
  if(panel)$('close').focus();else $('close').blur()
  prev=performance.now()
@@ -72,7 +77,8 @@ function play(name,fade=.12){
 function updateRig(dt){
  presentation.clear(model)
  const moving=p.speed>.13
- let name=!p.ground?'Bound':p.land>.14?'Land':moving?p.speed>2.85?'Run':'TrailWalk':gesture||'Idle'
+ const starring=!!p.star?.since
+ let name=starring?(presentation.reduced()?'Happy':'Celebrate'):!p.ground?'Bound':p.land>.14?'Land':moving?p.speed>2.85?'Run':'TrailWalk':gesture||'Idle'
  play(name,name==='Land'?.055:.122)
  if(name==='TrailWalk'||name==='Run')act.timeScale=clamp(p.speed/(name==='Run'?4.68:2.09),.65,1.44)
  else if(name==='Bound'){act.time=Math.min(.74,p.air*1.066);act.timeScale=0}
@@ -87,9 +93,11 @@ function updateRig(dt){
  for(let s of [-1,1])secondary(s<0?'Ear.R':'Ear.L',p.spring*.3,0,-s*(.45*p.spring+.064*p.speed/5)+.048*p.turn)
  for(let i=0;i<6;i++)secondary('Tail'+i,p.spring*.23+.018*sin(7*t-i*.5),.075*p.turn,.035*sin(p.pace*4-i*.6)*p.speed/5)
  secondary('Mane',p.spring*.29,0,-.12*p.turn+.061*p.spring)
+ let level=0,round=0
  if(story.mode==='trail'&&!line&&story.talking>t){
+  ;[level,round]=speechShape(voiceSource?.buffer,ac.currentTime-story.lineAt,speechLevel(),story.spoken)
   for(const key of ['Jaw','Gasp']){
-   let bone=model.map[key];model.offsets.set(bone,bone.quaternion.clone());bone.rotation.x=.238*speechLevel()
+   let bone=model.map[key];model.offsets.set(bone,bone.quaternion.clone());bone.rotation.x=.238*level
   }
  }
  if(line){
@@ -97,12 +105,14 @@ function updateRig(dt){
   if(u>=1)line=null
   else {
    let f=clamp(u)*(line.env.length-1),i=Math.floor(f),val=mix(line.env[i],line.env[i+1]||0,f-i)
+   ;[level,round]=speechShape(source?.buffer,u*line.duration,val,line.key)
    for(let k of ['Jaw','Gasp']){
     let bone=model.map[k];model.offsets.set(bone,bone.quaternion.clone());bone.rotation.x=line.fly?.211+.131*val:.265*val
    }
   }
  }
- let goal=moving?Math.atan2(p.vx,-p.vz):gesture||line?yaw:angle
+ model.muzzle.deform(name,dt,level,round)
+ let goal=starring?yaw*(1-starFocus()):moving?Math.atan2(p.vx,-p.vz):gesture||line?yaw:angle
  angle+=Math.atan2(sin(goal-angle),cos(goal-angle))*(1-Math.exp(-dt*12))
  model.group.rotation.y=angle;model.group.position.set(p.x,p.y,-p.z)
 }
@@ -166,7 +176,11 @@ function getButton(i){
   if(route>0){world.splash(p.x,p.z);if(story.mode==='trail')brookTickle()}
   else if(!discovery.found)findButterfly()
  }
- if(stage===3&&story.mode==='trail'){story.route=route;enter('hunt');return}
+ if(story.mode==='trail'){
+  starMoment()
+  refreshStatus()
+  return
+ }
  if(stage===3){
   p.vx=p.vz=p.speed=0;face('Celebrate',3);finishTime=t+3.09
   $('ending').textContent=names[idx]+' took the '+(route<0?'butterfly trail':'brook path')+' and found every button.'
@@ -176,7 +190,7 @@ function getButton(i){
 }
 function tick(h){
  t+=h
- if(!inField()||rewardTick(h))return
+ if(!inField()||rewardTick(h)||starTick(h))return
  let dx=(+!!(keys.KeyD||keys.ArrowRight))-(+!!(keys.KeyA||keys.ArrowLeft))+ax
  let dz=(+!!(keys.KeyW||keys.ArrowUp))-(+!!(keys.KeyS||keys.ArrowDown))+az
  let manual=hypot(dx,dz)>.075,running=run||keys.ShiftLeft||keys.ShiftRight
@@ -242,7 +256,7 @@ function view(dt){
  let b=1-Math.exp(-dt*8.7)
  eye.lerp(vec3(cx+back*sin(orbit),cy,-p.z+back*cos(orbit)),b)
  aim.lerp(vec3(cx-2*sin(orbit),h+(narrow?.86:1.54)+clamp(p.y-h)*.24+focus*.39,-p.z-2*cos(orbit)),b)
- let joy=closeUp()
+ let joy=Math.max(closeUp(),starFocus())
  const lift=idx===8?.23:idx===5?.10:0
  const focusY=h+1.59+lift
  // Move the aim towards the character as the lens narrows.
@@ -267,6 +281,7 @@ function frame(now){
  syncScore()
  let dt=clamp((now-prev)*.001,0,.099);prev=now
  if(!paused&&!loading){
+  if(voicePending)dt=0
   acc+=dt;while(acc>=step&&!paused){tick(step);acc-=step}
   if(atlas.active()){atlas.draw(dt);requestAnimationFrame(frame);return}
   if(!inField()){drawStory(dt);renderer.render(scene,camera);requestAnimationFrame(frame);return}
@@ -275,7 +290,7 @@ function frame(now){
  }
  requestAnimationFrame(frame)
 }
-function failure(err){$('loading').hidden=false;$('note').textContent='Could not open the meadow. '+err.message;console.error(err)}
+function failure(err){screenAudio.error(err);$('loading').hidden=false;$('note').textContent='Could not open the meadow. '+err.message;console.error(err)}
 function initEvents(){
  try{enabled=localStorage.getItem('whisker.master')!=='off'}catch{}
  if(!enabled){
@@ -284,7 +299,7 @@ function initEvents(){
  }
  cameraControls()
  window.addEventListener('resize',resize)
- window.addEventListener('pointerdown',unlock,{passive:true})
+ window.addEventListener('pointerdown',()=>{if(screenAudio.active()&&!paused)unlock()},{passive:true})
  $('actor').onclick=()=>{if(story.mode==='trail')readTrail();else overlay('select')}
  $('pause').onclick=()=>overlay('help')
  $('again').onclick=restart;$('centre').onclick=()=>{centreCamera();view(1);overlay('')}
@@ -292,8 +307,7 @@ function initEvents(){
  $('fieldMusic').onclick=toggleScore
  $('audio').onclick=()=>{enabled=!enabled;unlock();if(!enabled){stopPrompt();stopNarration();stopLine()}syncScore()
  try{localStorage.setItem('whisker.master',enabled?'on':'off')}catch{}
- $('waves').setAttribute('d',enabled?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 9 6 6m-6 0 6-6')
- $('audio').setAttribute('aria-pressed',String(enabled));sound(660)}
+ reflectSound();sound(660)}
  $('wave').onclick=()=>{if(!discovery.active&&p.ground&&!finishTime)face('Wave',2.5)}
  $('talk').onclick=hello
  $('quest').onclick=()=>guide()
@@ -302,7 +316,7 @@ function initEvents(){
  $('jump').onpointerdown=e=>{e.preventDefault();jump()}
  $('jump').onclick=e=>{if(!e.detail)jump()}
  window.addEventListener('keydown',e=>{
-  if(loading)return
+  if(loading||!screenAudio.active())return
   if(atlas.active()){atlas.key(e);return}
   if(!inField()){storyKey(e);return}
   if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)overlay(paused?'':'help');return}
@@ -364,7 +378,8 @@ async function start(){
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  scene=new T.Scene();camera=new T.PerspectiveCamera(43,1,.09,126);resize()
- world=makeMeadow(scene)
- initEvents();refreshStatus();await choose(0);await buildStory();requestAnimationFrame(frame)
+ world=makeMeadow(scene);screenAudio.bootStep('Growing the meadow')
+ initEvents();refreshStatus();await choose(0);screenAudio.bootStep('Opening the storybook')
+ await buildStory();screenAudio.init();requestAnimationFrame(frame)
 }
 start().catch(failure)

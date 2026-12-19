@@ -50,6 +50,7 @@ const atlas=(()=>{
  function speakTour(clip,more=''){
   stop()
   const stamp=chain,who=id=>['gate','opened','offer','alone','joy'].includes(id)?1:0
+  if(more)screenAudio.warm('story','p5_'+more)
   say('','p5_'+clip,who(clip)).then(()=>{
    if(!more||!voiceSource||stamp!==chain)return
    const src=voiceSource,finished=src.onended
@@ -231,7 +232,7 @@ const atlas=(()=>{
   if(skill===0)return speakTour('kind')
   if(skill===1)return say('','SUNblend')
   const id=cast[skill].key+'Win'
-  recordings[id]=cast[skill].audio[1];speechCurves[id]=envelopes[id]
+  speechCurves[id]=envelopes[id]
   say('',id)
  }
  function attempt(j){
@@ -296,7 +297,7 @@ const atlas=(()=>{
   if(step===1&&k.startsWith('path')){route=j;mask=0;return go(2)}
   if(step===2&&k.startsWith('collect')){
    presentation.focus($('p5pick'+j));mask|=1<<j;soundscape.emit('pick',j+1);hit=t
-   if(mask===7)return go(3)
+   if(mask===7){go(3);hit=t;return}
    pocket.run.mask=mask;save();renderStory();return
   }
   if(k.startsWith('answer')&&phrases[step]){
@@ -307,7 +308,7 @@ const atlas=(()=>{
  }
  function draw(dt){
   if(['magic','ability'].includes(story.mode))
-   forest.draw(dt,{step,route,mask,guest,skill,won,recent:t-hit<.54,wrong,elapsed:t-since,done})
+   forest.draw(dt,{step,route,mask,guest,skill,won,recent:t-hit<(skill===null?.94:.54),hitAge:t-hit,wrong,elapsed:t-since,done})
  }
  function applyPrefs(){
   document.body?.classList.toggle('quiet6',presentation.reduced())
