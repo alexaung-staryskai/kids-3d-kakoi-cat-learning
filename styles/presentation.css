@@ -12,7 +12,9 @@
 .p5ocean:after{right:-10%;top:31%;left:auto;animation-delay:-8s}
 .p5ocean{overflow-x:hidden}
 .sail6{position:absolute;width:min(7.8vw,11vh);left:6%;top:68%;pointer-events:none;animation:sail6 5.6s ease-in-out infinite alternate}
-#adventure .sail6 svg{width:100%;height:auto;animation:bob6 2.9s ease-in-out infinite alternate}
+#adventure .sail6 span{position:relative;display:block;animation:bob6 2.9s ease-in-out infinite alternate}
+#adventure .sail6 img{display:block;position:relative;width:100%;height:auto;filter:drop-shadow(0 3px 2px #12647b42)}
+#adventure .sail6 svg{position:absolute;bottom:-2%;left:0;width:100%;height:auto}
 #adventure .p5island .isle{transition:filter .2s}
 #adventure .p5island:hover .isle{filter:drop-shadow(0 6px 0 #18778d44) drop-shadow(0 0 11px #fffbc0)}
 #adventure .p5face{animation:bob6 3s ease-in-out infinite alternate}

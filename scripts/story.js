@@ -13,26 +13,28 @@ function stopNarration(){
  if(voiceSource){try{voiceSource.stop()}catch{}voiceSource=null}
  story.talking=0;story.lineAt=0
 }
-async function say(text,clip,who=0){
+async function say(text,clip,who=0,replayDirect=false){
  stopNarration()
  if(!enabled)return
  unlock()
  const stamp=voiceID
  clip=scriptMap[text]||clip
  story.speaker=who
- if(!ac&&!phoneAudio.active())return
+ const direct=replayDirect&&phoneAudio.replayAvailable()
+ if(!ac&&!phoneAudio.active()&&!direct)return
  voicePending=true
  try{
   const folder=clip.endsWith('Win')?'characters':'story'
-  let b=await screenAudio.recording(folder,clip)
+  let b=await screenAudio.recording(folder,clip,direct)
   if(voiceID!==stamp)return
   voiceSource=screenAudio.speaker(b);story.spoken=clip;story.env=speechCurves[clip]||envelopes[clip];story.lineAt=ac?.currentTime||0
   voiceSource.onended=()=>{if(voiceID===stamp){story.talking=0;story.env=null;voiceSource=null}}
-  voiceSource.start()
+  // Start every Web Audio source from sample zero, independent of music.
+  voiceSource.start(0,0)
   if(clip==='SUNblend')story.blendClock=story.lineAt
   story.talking=t+b.duration;syncScore()
  }catch(err){
-  if(voiceID===stamp)screenAudio.failed(err,()=>{if(stamp===voiceID)say(text,clip,who)})
+  if(voiceID===stamp)screenAudio.failed(err,()=>{if(stamp===voiceID)say(text,clip,who,!replayDirect&&clip.startsWith("p5_"))})
  }finally{if(voiceID===stamp)voicePending=false}
 }
 function chime(n=0){sound([523,659,784,1047][n%4],.28,.032,[530,668,798,1056][n%4])}

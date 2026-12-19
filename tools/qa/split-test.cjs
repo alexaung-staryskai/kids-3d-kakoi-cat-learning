@@ -3,7 +3,7 @@ global.assetDigest=data=>require('node:crypto').createHash('sha256').update(data
 global.resolveObjectURL=require('node:buffer').resolveObjectURL
 const root='../../'
 require(root+'scripts/vendor/three.js')
-const fake=()=>({style:{},classList:{toggle(){},add(){},remove(){}},dataset:{},querySelectorAll:()=>[],querySelector:()=>null,children:[],hidden:false,append(k){this.children.push(k)},setAttribute(){},focus(){},blur(){}})
+const fake=()=>({remove(){},style:{},classList:{toggle(){},add(){},remove(){}},dataset:{},querySelectorAll:()=>[],querySelector:()=>null,children:[],hidden:false,append(k){this.children.push(k)},setAttribute(){},focus(){},blur(){}})
 const cache={}
 global.window=global;global.document={getElementById:k=>cache[k]??=fake(),querySelector:k=>cache[k]??=fake(),createElement:k=>k==='canvas'?require('@napi-rs/canvas').createCanvas(32,32):fake(),addEventListener(){}}
 document.getElementById('tokens').children=[fake(),fake(),fake()]
@@ -18,14 +18,14 @@ global.fileReads=[];global.fetch=async(path)=>{
  return new Response(fs.readFileSync(root+path))
 }
 document.head={appendChild(tag){
- assert(location.protocol==='file:'||tag.src.startsWith('resources/models/'))
+ assert(location.protocol==='file:'||tag.src.startsWith('resources/models/')||tag.src.startsWith('resources/offline/sound/story-p5_'))
  fileReads.push(tag.src);tag.remove=()=>{}
  vm.runInThisContext(fs.readFileSync(root+tag.src,'utf8'))
  tag.onload()
 }}
 const list=[...fs.readFileSync(root+'index.html','utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0])
 assert.equal(list.length,21)
-if(['phone-test.js','startup.js'].includes(process.argv[2])){
+if(['island-test.js','phone-test.js','startup.js'].includes(process.argv[2])){
  const profiles={
   iphone:['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)','iPhone',5],
   ipad:['Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)','iPad',5],
@@ -39,10 +39,15 @@ if(['phone-test.js','startup.js'].includes(process.argv[2])){
   constructor(){global.instance=this;this.paused=true;this.currentTime=0;this.history=[]}
   setAttribute(){}
   removeAttribute(){this.src=''}
-  load(){this.currentTime=0}
+  // Keep the previous start time until the new source explicitly resets it.
+  load(){}
+  
   play(){
    if(global.blocked){global.blocked=false;return Promise.reject(new Error('tap required'))}
-   this.paused=false;this.history.push(this.src);return Promise.resolve()
+   this.paused=false;this.history.push(this.src)
+   this.duration=this.loop?32:4
+   this.onloadedmetadata?.()
+   return Promise.resolve()
   }
   pause(){this.paused=true}
  }
@@ -54,10 +59,10 @@ global.invoke=code=>vm.runInThisContext(code)
 await ready
 assert.equal(document.getElementById('welcomeMeter').value,100)
 assert.equal(fileReads.filter(x=>x.includes('/sound/')||x.endsWith('.mp3')).length,2)
-if(!['startup.js','phone-test.js'].includes(process.argv[2]))invoke("screenAudio.launch(true)")
-if(!["phone-test.js","qa7.js","startup.js","phase5-test.js","phase6-test.js"].includes(process.argv[2]))await invoke("atlas.act('sunny')") 
+if(!['startup.js','phone-test.js','island-test.js'].includes(process.argv[2]))invoke("screenAudio.launch(true)")
+if(!["island-test.js","phone-test.js","qa7.js","startup.js","phase5-test.js","phase6-test.js"].includes(process.argv[2]))await invoke("atlas.act('sunny')") 
 invoke(`globalThis.advance=function(duration,fps=30){for(let i=0;i<Math.round(duration*fps);i++)frame(prev+1000/fps)}`)
-if(!['phone-test.js','qa7.js','startup.js','story-test.js','review.js','phase6-test.js','phase5-test.js','audio-test.js'].includes(process.argv[2]))invoke("freePlay()")
+if(!['island-test.js','phone-test.js','qa7.js','startup.js','story-test.js','review.js','phase6-test.js','phase5-test.js','audio-test.js'].includes(process.argv[2]))invoke("freePlay()")
 if(process.argv[2])return await invoke(fs.readFileSync(process.argv[2],'utf8'))
 await invoke(`(async()=>{
  let report=[]

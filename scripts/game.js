@@ -295,6 +295,11 @@ function frame(now){
  syncScore()
  let dt=clamp((now-prev)*.001,0,.099);prev=now
  if(!paused&&!loading){
+  // A slow or blocked player must not consume the animation before it speaks.
+  if(voiceSource&&story.spoken?.startsWith('p5_')){
+   const at=voiceTime()
+   story.talking=t+(at>0?.3:0)
+  }
   if(voicePending)dt=0
   acc+=dt;while(acc>=step&&!paused){tick(step);acc-=step}
   if(atlas.active()){atlas.draw(dt);requestAnimationFrame(frame);return}

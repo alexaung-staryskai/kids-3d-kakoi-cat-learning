@@ -1,4 +1,16 @@
-# Phase 7 · Release candidate 2
+# Phase 7 · Island dialogue fix
+
+## Opening dialogue and replay
+
+The shared player could apply a pending map music seek to the following voice. In the live browser an offset of 5.76 seconds skipped a 4.80-second line. The game now waits for track metadata before seeking music. Speech and replay always start at zero.
+
+All 12 activities were checked in the browser using the desktop and direct media paths. The audio meter showed playback for each prompt and replay. Output recordings confirmed speech for Tea time, Lion lift and Cookie sharing. Physical iPhone and iPad testing is still open.
+
+The 44 automated runs cover hosted and extracted-file modes. The island tests simulate iPhone, iPad, desktop-identity iPad, Mac and touch PC. They check the selected audio bytes, zero start, in-progress replay, completed replay, score recovery, pause and resume, both story openings, and a failed hosted voice request recovered from the included copy.
+
+For device review, choose Play with sound, let the map play for at least eight seconds and open a friend activity. Check the first word, then tap Hear again during the line and once more after the music returns.
+
+## Previous release candidate 2 notes
 
 19 December 2026 · Whisker Wonderland
 

@@ -17,7 +17,7 @@ const screenAudio=(()=>{
    display.hidden=false
    let lastVoice='',voicePeak=0
    setInterval(()=>{
-    if(phoneAudio.active())return
+    if(phoneAudio.active()||voiceSource?.elapsed!=null)return
     display.hidden=false;meter.getFloatTimeDomainData(wave)
     let high=0
     for(let v of wave)high=Math.max(high,Math.abs(v))
@@ -68,6 +68,11 @@ const screenAudio=(()=>{
    let offset=0
    for(const chunk of chunks){data.set(chunk,offset);offset+=chunk.byteLength}
    return data.buffer
+  }catch(err){
+   // The complete game also ships an independent copy of each voice.
+   if(!key.startsWith('story/p5_'))throw err
+   const data=await offlineBlock('sound/'+key.replace('/','-'))
+   progress(.8);return unpack(data).buffer
   }finally{clearTimeout(timer)}
  }
  function raw(key,progress=()=>{}){
@@ -103,8 +108,8 @@ const screenAudio=(()=>{
  function bytes(key){
   return track(key,progress=>raw(key,progress))
  }
- async function recording(folder,name){
-  if(!phoneAudio.active())return get(folder,name)
+ async function recording(folder,name,direct=false){
+  if(!direct&&!phoneAudio.active())return get(folder,name)
   const key=folder+'/'+name,data=await bytes(key)
   const curve=speechCurves[name]||envelopes[name]
   const result={key,data,duration:curve?.length/48||2}
@@ -139,7 +144,7 @@ const screenAudio=(()=>{
   }))
  }
  function warm(folder,name){
-  if(!enabled||!opened||!ac||!name)return
+  if(!enabled||!opened||(!ac&&!phoneAudio.active())||!name)return
   const key=folder+'/'+name
   if(!files.has(key))raw(key).catch(()=>{})
  }

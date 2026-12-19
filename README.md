@@ -1,6 +1,6 @@
 # Whisker Wonderland · Kakoi Cat & Friends
 
-Phase 7 · Plush world map · Full game · 19 December 2026
+Phase 7 · Island dialogue fix · Full game · 19 December 2026
 
 Phases 1–6 are approved. Phase 7 is in device review. See [QA.md](QA.md) for the iPad and iPhone tests, measured improvements and remaining checks.
 
@@ -10,7 +10,9 @@ This download is complete. Extract the entire ZIP into a fresh folder, keep its 
 
 ## Phase 7 changes
 
-The world map and island previews share seven transparent felt illustrations in `resources/islands/`. Keep this folder alongside the other game resources. The routes, stories, sticker progress and audio are unchanged.
+The world map and island previews share seven transparent felt illustrations in `resources/islands/`. Keep this folder alongside the other game resources. The routes, stories, sticker progress and original recordings are unchanged.
+
+The 12 friend activities and Kakoi’s story now load their opening voice with the character. The player starts speech at zero and saves the music position separately. Music fades out during the instructions. On desktop, **Hear again** uses the MP3 player independently of the Web Audio mix. When the game is muted, the crossed-out speaker turns sound on and repeats the instruction.
 
 The map opens before the 3D models load. Selecting a scene downloads its characters. If a model fails to load, choose Back to map and try again. On slower devices the game can lower the 3D drawing resolution and restore it when performance improves. Camera zoom still starts at 0.75×. The loading bar sits above the controls, and foreground scenery clears during the quiz.
 

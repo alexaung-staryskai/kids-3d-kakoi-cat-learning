@@ -14,9 +14,9 @@ const phoneAudio=(()=>{
  let current='',url='',part=null,lastSong='',position=0,request=0
  let mapBytes=null,probe=0,blocked=false,testing=false
  const active=()=>native
- function unlock(){
-  if(!supported)return
-  if(!session){
+ function unlock(forReplay=false){
+  if(!supported&&!forReplay)return
+  if(supported&&!session){
    try{
     const api=window.navigator?.audioSession
     if(api){previousType=api.type;api.type='playback';session=api}
@@ -26,7 +26,7 @@ const phoneAudio=(()=>{
    player=new Audio()
    player.setAttribute('playsinline','')
    if(query.has('soundcheck'))setInterval(()=>{
-    if(!native)return
+    if(!native&&!part)return
     const m=$('audioMonitor')
     m.hidden=false
     m.textContent='Media · '+(current||'quiet')+' · '+player.currentTime.toFixed(1)+' s'+(player.paused?' · paused':'')
@@ -40,14 +40,14 @@ const phoneAudio=(()=>{
    if(current.startsWith('music/')&&player.currentTime>0){
     lastSong=current;position=player.currentTime
    }
-   player.onended=player.onpause=player.onerror=null
+   player.onloadedmetadata=player.onended=player.onpause=player.onerror=null
    player.pause()
    if(url){player.removeAttribute('src');player.load();URL.revokeObjectURL(url);url=''}
   }
   current='';part=null;blocked=false;testing=false
  }
  function release(){
-  if(!supported)return
+  if(!player)return
   stop()
   if(session){
    try{if(session.type==='playback')session.type=previousType}catch{}
@@ -76,10 +76,20 @@ const phoneAudio=(()=>{
   current=key;part=line;testing=test
   url=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}))
   player.loop=!line&&!test
+  // A seek before metadata is ready can carry over to the next blob.
+  // Clear pending seeks on every source, including Hear again.
+  const resumeAt=player.loop&&lastSong===key?position:0
   player.src=url
+  try{player.currentTime=0}catch{}
+  if(resumeAt>0){
+   player.onloadedmetadata=()=>{
+    if(id!==request||current!==key||!player.loop)return
+    player.onloadedmetadata=null
+    if(resumeAt<player.duration)try{player.currentTime=resumeAt}catch{}
+   }
+  }
   // Some phones ignore element volume. Pause the score for dialogue.
   try{player.volume=player.loop?.32:1}catch{}
-  if(player.loop&&lastSong===key&&position>0)try{player.currentTime=position}catch{}
   player.onended=()=>{
    if(id!==request)return
    const done=part
@@ -88,9 +98,9 @@ const phoneAudio=(()=>{
   play(id)
  }
  function score(cue){
-  if(!supported||!player)return
+  if(!player)return
   if(!enabled||document.hidden||paused){if(current)stop();return}
-  if(!native||part||testing||voicePending)return
+  if(!native||part||testing||voicePending||atlas.preparing())return
   const key=cue?'music/'+cue:''
   if(key===current)return
   stop()
@@ -111,6 +121,11 @@ const phoneAudio=(()=>{
    start(){load(key,bytes,item)}
   }
   return item
+ }
+ // Desktop replay can bypass a failed decoder or stalled Web Audio mix.
+ function replayAvailable(){
+  if(supported||!window.Audio)return false
+  try{unlock(true);return !!player}catch{return false}
  }
  function options(){
   if(!supported||!enabled)return ''
@@ -140,6 +155,6 @@ const phoneAudio=(()=>{
    done?.onended?.()
   }
  }
- return {supported,active,unlock,release,score,voice,options,toggle,test,cancelTest,skipBlocked,
+ return {supported,active,replayAvailable,unlock,release,score,voice,options,toggle,test,cancelTest,skipBlocked,
   cache(bytes){if(supported)mapBytes=bytes}}
 })()

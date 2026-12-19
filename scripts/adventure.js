@@ -47,11 +47,11 @@ const atlas=(()=>{
  }
  function recordSunny(){if(pocket){pocket.sun=true;save()}}
  function stop(){chain++;stopNarration();stopLine();stopPrompt()}
- function speakTour(clip,more=''){
+ function speakTour(clip,more='',replay=false){
   stop()
   const stamp=chain,who=id=>['gate','opened','offer','alone','joy'].includes(id)?1:0
   if(more)screenAudio.warm('story','p5_'+more)
-  say('','p5_'+clip,who(clip)).then(()=>{
+  return say('','p5_'+clip,who(clip),replay).then(()=>{
    if(!more||!voiceSource||stamp!==chain)return
    const src=voiceSource,finished=src.onended
    src.onended=()=>{finished();if(stamp===chain)say('','p5_'+more,who(more))}
@@ -112,7 +112,7 @@ const atlas=(()=>{
    body='<p>'+stars()+' of 14 stickers · '+(local?'Saved on this device':'Saved in this tab')+'</p><div class="p5pair">'+btn('sunny',picture('berry')+(hasBerry?'Sunny’s strawberry':'Stamp Sunny’s page'),'p5friend '+(!hasBerry?'p5missing':''))+btn(pocket.page?'readpage':'world1',icon('book')+(pocket.page?'Our forest page':'Find the magic words'),'p5friend '+(!pocket.page?'p5missing':''))+'</div><div class="p5grid">'+quests.map((q,i)=>'<div class="'+(pocket.skills.includes(i)?'':'p5missing')+'">'+friend(i)+'</div>').join('')+'</div>'
   }
   let routeSvg='<svg class="p5line" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path d="M125 124 C200 0 295 244 375 124 S545 235 625 124 S770 225 875 124 Q1035 316 750 375 C665 280 564 453 500 375 S296 479 250 375" stroke="#fff5be" stroke-width="8" stroke-dasharray="8 19"/></svg>'
-  const sail='<div class="sail6" aria-hidden="true"><svg viewBox="0 0 98 100"><path fill="#83cfd5" stroke="#ecffff" d="M4 85q10 6 17 0t17 0 17 0 17 0q8 4 19 0"/><path stroke="#99492f" stroke-width="4" d="M47 6v67"/><path fill="#fff4d2" stroke="#fff9e8" d="M41 23 12 62h29zM54 17v45h28Q74 30 54 17"/><path fill="#eb5667" stroke="none" d="M48 6h22l-6 5 6 6H48z"/><path fill="#c16b44" stroke="#ffe5b2" d="M7 69h83L73 85H24Z"/></svg></div>'
+  const sail='<div class="sail6" aria-hidden="true"><span><svg viewBox="0 0 98 10"><path fill="none" stroke="#ecffff" stroke-linecap="round" stroke-width="2" d="M4 3q10 6 17 0t17 0 17 0 17 0q8 4 19 0"/></svg><img src="resources/sailboat.webp" width="360" height="360" alt="" draggable="false"></span></div>'
   el().innerHTML='<div class="p5ocean">'+sail+top(btn('friends',icon('paw')+' Friends','p5light'),'<span>KAKOI CAT &amp; FRIENDS</span>',btn('stickers',countBadge(),'p5light'))+'<h1>Whisker Wonderland</h1><div class="p5archipelago">'+routeSvg+worlds.map(worldButton).join('')+'</div><div class="p5foot">'+tools()+btn('play','Free play '+icon('paw'),'p5go')+btn('settings','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m5 0h8M3 12h11m5 0h2M3 18h3m5 0h10"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>','p5round','Sound and motion')+'</div></div>'+
    (panel?'<div class="p5veil"><section role="dialog" aria-modal="true" aria-label="'+title+'" class="p5card '+(panel==='world'||panel==='settings'?'p5narrow':'')+'">'+btn('map','×','p5round p5x','Close')+'<h2>'+title+'</h2>'+body+'</section></div>':'')
   if(el().querySelector('.p5ocean'))el().querySelector('.p5ocean').inert=!!panel
@@ -137,6 +137,7 @@ const atlas=(()=>{
  }
  async function begin(resume=false,read=false){
   if(!unlocked())return
+  if(!resume&&!read)screenAudio.warm('story','p5_lost')
   await getStage(0,true)
   let s=resume?pocket.run:null
   skill=null;won=false;hit=-30
@@ -161,12 +162,12 @@ const atlas=(()=>{
   if(step===8||step===10)presentation.win(true)
   if(step===11&&!read)presentation.win()
  }
- function tell(){
+ function tell(replay=false){
   const lines=['lost','paths',route?'flies':'flowers','gate','ask','please','offer','thanks','thankyou','share','together',route?'endflies':'endflowers']
-  speakTour(lines[step],({5:'opened',8:'alone',10:'joy'})[step])
+  return speakTour(lines[step],({5:'opened',8:'alone',10:'joy'})[step],replay)
  }
  function frameUI(chapter,content,extra=''){
-  el().innerHTML=top(back(),chapter,btn('listen',icon('sound'),'p5round','Hear again')+btn('break',icon('pause'),'p5round','Pause'))+extra+'<div class="p5dock" aria-live="polite">'+content+'</div>'
+  el().innerHTML=top(back(),chapter,btn('listen',icon(enabled?'sound':'mute'),'p5round',enabled?'Hear again':'Turn sound on and hear again')+btn('break',icon('pause'),'p5round','Pause'))+extra+'<div class="p5dock" aria-live="polite">'+content+'</div>'
  }
  const card=(q,options)=>'<div class="p5question"><h3>'+q+'</h3><div class="p5answers">'+options+'</div></div>'
  const next=(s='Next')=>btn('next',s+icon('next'),'p5go')
@@ -208,6 +209,7 @@ const atlas=(()=>{
  }
  async function ability(i){
   place=worlds.findIndex(w=>w[1].includes(i))
+  screenAudio.warm('story','p5_'+skillLines[i])
   await getStage(i,false)
   skill=i;step=-1;route=mask=0;won=wrong=false;done=[];hit=-30;since=t
   mode5('ability');renderAbility();speakTour(skillLines[i])
@@ -305,7 +307,11 @@ const atlas=(()=>{
   if(k==='begin'||k==='continue'||k==='readpage')return begin(k==='continue',k==='readpage')
   if(k==='break')return pause()
   if(k==='resume'){mode5(resumePanel);if(skill===null){renderStory();tell()}else{renderAbility();if(!won)speakTour(skillLines[skill])}return}
-  if(k==='listen')return skill===null?tell():won?successAudio():speakTour(skillLines[skill])
+  if(k==='listen'&&!enabled){
+   $('audio').onclick()
+   if(skill===null)renderStory();else renderAbility()
+  }
+  if(k==='listen')return skill===null?tell(true):won?successAudio():speakTour(skillLines[skill],'',true)
   if(k.startsWith('try'))return attempt(j)
   if(k==='next'&&[0,3,5,6,8,10].includes(step))return go(step+1)
   if(step===1&&k.startsWith('path')){route=j;mask=0;return go(2)}
@@ -345,6 +351,6 @@ const atlas=(()=>{
   if(e.code==='Escape')return story.mode==='atlas'?map():story.mode==='break'?act5('resume'):pause()
   if(e.code==='KeyH'&&['magic','ability'].includes(story.mode))act5('listen')
  }
- return {init,map,draw,recordSunny,act:act5,key:keypress,pause,active:()=>!el().hidden,
+ return {init,map,draw,preparing:()=>busy,recordSunny,act:act5,key:keypress,pause,active:()=>!el().hidden,
   state:()=>({step,skill,level,mask,route,won,wrong,done,unlocked:unlocked(),pocket,forest})}
 })()

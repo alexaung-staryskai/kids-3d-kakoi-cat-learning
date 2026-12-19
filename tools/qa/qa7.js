@@ -21,7 +21,7 @@
  const fetcher=global.fetch,tag=document.head.appendChild
  global.fetch=async (path,opt)=>path.endsWith('Kakoi.glb')?{ok:false,status:503}:fetcher(path,opt)
  document.head.appendChild=n=>n.src.endsWith('/Kakoi.js')?n.onerror():tag(n)
- try{await atlas.act('play')}catch(err){throws=true;failure(err)}
+ try{await atlas.act('play')}catch(err){assert.match(err.message,/Missing resources\/models\/Kakoi\.js/);throws=true;failure(err)}
  assert(throws);assert(!$('loadBack').hidden)
  $('loadBack').onclick();assert(!loading&&!paused);assert.equal(story.mode,'atlas')
  global.fetch=fetcher;document.head.appendChild=tag

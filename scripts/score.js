@@ -12,14 +12,15 @@ function toggleScore(){
 function syncScore(){
  if(!screenAudio.active())return
  soundscape.sync()
- let cue=enabled&&musicOn&&!document.hidden&&!paused?cues[story.mode]||'':''
+ let cue=enabled&&musicOn&&!document.hidden&&!paused&&!atlas.preparing()?cues[story.mode]||'':''
  phoneAudio.score(cue)
  if(phoneAudio.active())cue=''
  if(!ac||!ac.createGain)return
  if(!musicBus){musicBus=ac.createGain();musicBus.gain.value=0;musicBus.connect(screenAudio.output())}
  const phonics=/^[SUN](?:sound|lesson|name)$/.test(story.spoken||'')||
   (story.spoken==='story_snake'&&voiceTime()<1.66)
- const level=!cue?0:(story.mode==='blend'||phonics&&story.talking>t)?.022:(line||story.talking>t)?.105:.33
+ const islandVoice=(story.mode==='ability'||story.mode==='magic')&&(voicePending||voiceSource)
+ const level=!cue||islandVoice?0:(story.mode==='blend'||phonics&&story.talking>t)?.022:(line||story.talking>t)?.105:.33
  if(priorLevel!==level){
   musicBus.gain.setTargetAtTime(level,ac.currentTime,!level?.028:level<priorLevel?.075:.57)
   priorLevel=level
