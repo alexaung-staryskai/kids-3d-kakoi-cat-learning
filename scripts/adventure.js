@@ -67,7 +67,7 @@ const atlas=(()=>{
   el().hidden=false;el().dataset.view=name
  }
  function release(){
-  if(forest&&model.group.parent===forest.stage){
+  if(forest&&model?.group.parent===forest.stage){
    scene.add(model.group);model.group.scale.setScalar(1);releaseFace();model.storyAction=null
   }
  }
@@ -75,8 +75,8 @@ const atlas=(()=>{
   stop();release();el().hidden=true;el().innerHTML='';story.mode='cover'
  }
  function map(view=''){
-  checkpoint();stop();release();overlay('');panel=view
-  mode5('atlas');drawMap()
+  checkpoint();stop();release();panel=view
+  mode5('atlas');overlay('');drawMap()
  }
  function worldButton(w,i){
   let count=w[1].filter(j=>pocket.skills.includes(j)).length
@@ -90,6 +90,8 @@ const atlas=(()=>{
    title='Sound & motion'
    const rows=[['sound','Sound',enabled],['music','Music',musicOn],['nature','Nature sounds',soundscape.prefs.nature],['fx','Action sounds',soundscape.prefs.fx],['motion','Extra motion',soundscape.prefs.motion]]
    body='<p>Sound turns all audio on or off. Extra motion controls the breeze, celebrations and camera moves.</p><div class="choices6">'+rows.map(([key,name,on])=>'<button type="button" role="switch" aria-checked="'+on+'" data-tour="'+key+'"><span>'+name+'</span><b>'+(on?'On':'Off')+'</b></button>').join('')+'</div>'+btn('map','Done','p5go')
+   const route=phoneAudio.options()
+   if(route)body=body.replace('<div class="choices6">','<div class="check7">'+btn('testAudio',icon('sound')+'Test Kakoi’s voice')+btn('routeAudio',route)+'<small>Try the other player if sound is missing.</small></div><div class="choices6">')
   }else if(panel==='world'){
    const w=worlds[place]
    title=w[0];body='<div class="p5location">'+islandArt(place)+'</div>'
@@ -119,14 +121,14 @@ const atlas=(()=>{
   stop();busy=true
   try{
    release()
-   if(idx!==i)await choose(i)
+   if(!model||idx!==i)await choose(i)
    if(!forest)forest=makeForest()
    if(withGuest&&!guest){
-    $('loading').hidden=false;$('note').textContent='Finding Lord Velvet Fang…';$('coverpic').src=cast[3].pic
+    showLoad(3)
     const rig=await readCharacter(await modelBytes(cast[3].key))
     rig.map=Object.fromEntries(rig.bones.map(b=>[b.name,b]))
     rig.actions=Object.fromEntries(rig.clips.map(c=>[c.name,rig.mixer.clipAction(c)]))
-    guest=rig;forest.stage.add(rig.group);$('loading').hidden=true
+    guest=rig;forest.stage.add(rig.group);finishLoad()
    }
    forest.stage.add(model.group);model.group.scale.setScalar(1);model.group.visible=true
    releaseFace();model.storyAction=null;model.offsets.clear()
@@ -258,10 +260,17 @@ const atlas=(()=>{
   el().innerHTML='<div class="p5veil"><section class="p5card p5narrow"><h2>Time for a break?</h2><p>'+(resumePanel==='ability'?'Resume to keep playing.':local?'Your place is saved on this device.':'Your place is kept in this tab.')+'</p><div class="p5answers">'+tools()+btn('map','World map')+btn('resume','Resume','p5go')+'</div></section></div>'
  }
  async function act5(k){
-  if(busy)return
+  if(busy||loading)return
   unlock()
   const j=Number(k.slice(-1))
   if(k==='settings')return map('settings')
+  if(k==='testAudio')return phoneAudio.test()
+  phoneAudio.cancelTest()
+  if(k==='routeAudio'){
+   phoneAudio.toggle();drawMap()
+   el().querySelector('[data-tour="routeAudio"]')?.focus()
+   return
+  }
   if(['nature','fx','motion'].includes(k)){
    soundscape.toggle(k);applyPrefs();drawMap()
    el().querySelector('[data-tour="'+k+'"]')?.focus()
@@ -272,10 +281,15 @@ const atlas=(()=>{
   if(k==='map'||k==='friends'||k==='stickers')return map(k==='map'?'':k)
   if(k.startsWith('world')){place=j;return map('world')}
   if(k==='sunny'||k==='play'){
-   leave()
-   if(k==='sunny')return home()
-   if(idx!==0)await choose(0)
-   return freePlay()
+   busy=true
+   try{
+    stop();release()
+    if(!model||idx!==0)await choose(0)
+    if(k==='sunny'&&!sunny)await loadSunny()
+    leave()
+    if(k==='sunny')return await home()
+    return freePlay()
+   }finally{busy=false}
   }
   if(k==='music'||k==='sound'){
    if(k==='music')toggleScore();else $('audio').onclick()
@@ -327,7 +341,7 @@ const atlas=(()=>{
   map()
  }
  function keypress(e){
-  if(e.repeat)return
+  if(e.repeat||busy||loading)return
   if(e.code==='Escape')return story.mode==='atlas'?map():story.mode==='break'?act5('resume'):pause()
   if(e.code==='KeyH'&&['magic','ability'].includes(story.mode))act5('listen')
  }

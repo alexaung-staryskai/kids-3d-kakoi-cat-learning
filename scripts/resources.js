@@ -4,7 +4,7 @@
 const directFile = location.protocol === 'file:'
 const cast = []
 let scriptMap, cueInfo, speechCurves, envelopes
-const pendingModels = new Map()
+
 
 function offlineBlock(name) {
   return new Promise((resolve, reject) => {
@@ -14,7 +14,7 @@ function offlineBlock(name) {
     tag.onload = () => {
       clearTimeout(timer)
       tag.remove()
-      const data = window.meadowFiles[name]
+      const data = window.meadowFiles?.[name]
       delete window.meadowFiles[name]
       if(data==null)reject(new Error('Missing offline data '+name));else resolve(data)
     }
@@ -27,9 +27,12 @@ function offlineBlock(name) {
   })
 }
 async function nativeFile(path, json = false) {
-  const response = await fetch('resources/' + path)
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000)
+  try{
+  const response = await fetch('resources/' + path,{signal:abort.signal})
   if (!response.ok) throw new Error('Could not load ' + path + ' (' + response.status + ')')
-  return json ? response.json() : response.arrayBuffer()
+  return await (json ? response.json() : response.arrayBuffer())
+  }finally{clearTimeout(timer)}
 }
 function unpack(value) {
   const data = atob(value)
@@ -43,11 +46,7 @@ async function readModel(key) {
   const stream = new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
-async function modelBytes(key) {
-  const cached = pendingModels.get(key)
-  pendingModels.delete(key)
-  return cached || readModel(key)
-}
+const modelBytes = readModel
 async function prepareResources() {
   if (directFile) window.meadowFiles = Object.create(null)
   const packed = directFile ? await offlineBlock('settings') : null
@@ -59,10 +58,5 @@ async function prepareResources() {
     cast.push({key,pic:'resources/portraits/'+key+'.jpg',audio:['','Win','Fly','Find'].map(s=>key+s)})
   }
   screenAudio.bootStep('Opening Whisker Wonderland')
-  // Keep the first two rigs ready. No story or friend audio belongs to the map.
-  const first = manifest.cast.slice(0,2).map(async key => {
-    pendingModels.set(key, await readModel(key))
-    screenAudio.bootStep('Getting the friends ready')
-  })
-  await Promise.all([...first,screenAudio.mapSounds()])
+  await screenAudio.mapSounds()
 }

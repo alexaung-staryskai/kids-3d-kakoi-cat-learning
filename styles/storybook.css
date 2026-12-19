@@ -174,3 +174,7 @@
 #story .toyTap.toy0{--i:-1}
 #story .toyTap.toy2{--i:1}
 #story .flight{pointer-events:none}
+@media(max-width:430px){
+ #story[data-scene=cover] .brand{visibility:hidden}
+ #story[data-scene=cover] .keepsake{left:calc(var(--left) + 76px);width:34px}
+}

@@ -27,3 +27,20 @@
  #welcome #playSound{padding:7px 14px;font-size:16px}#welcome #playQuiet{font-size:14px}
 }
 #audioMonitor{position:fixed;pointer-events:none;bottom:3px;left:4px;z-index:45;max-width:96vw;background:#153349;color:white;font:600 13px/1.25 monospace;border-radius:10px;padding:5px 9px}
+#loading{z-index:18;overflow:auto;touch-action:pan-y}
+#loading>div{max-width:min(430px,92vw);display:grid;justify-items:center;gap:16px}
+#loading h1{margin:0;font:700 clamp(23px,6vmin,39px)/1.1 Georgia,serif}
+#loading img{width:clamp(66px,24vmin,138px)}
+#loading small{font-size:16px;line-height:1.4}
+#loading progress{width:min(270px,75vw)}
+#loadBack{min-height:48px}
+#qaStats{position:fixed;z-index:40;right:4px;top:2px;font:11px/1.35 monospace;padding:3px 7px;background:#142838de;color:#fffcdf;pointer-events:none;border-radius:6px}
+/* Keep audio progress outside every answer, joystick and navigation target. */
+#clipBox{top:env(safe-area-inset-top,0);bottom:auto;border:0;box-shadow:none;padding:0;width:100%;background:none}
+#clipBox progress{margin:0;height:5px;border-radius:0}
+#clipBox .audioStatus{position:absolute;left:50%;transform:translateX(-50%);top:5px;gap:5px;font-size:11px;background:#fff7dc;border-radius:0 0 10px 10px;padding:2px 9px 3px}
+@media(max-height:540px),(max-width:550px){
+ #clipBox .audioStatus{clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+.check7{display:grid;justify-items:center;gap:12px;max-width:25em;margin:auto}
+.check7 small{font-size:14px;line-height:1.35;color:#425069}

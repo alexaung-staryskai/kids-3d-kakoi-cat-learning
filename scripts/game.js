@@ -11,7 +11,7 @@ function unlock(){screenAudio.unlock()}
 function reflectSound(){
  $('waves').setAttribute('d',enabled?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 9 6 6m-6 0 6-6')
  $('audio').setAttribute('aria-pressed',String(enabled))
- if(!enabled)screenAudio.dismiss()
+ if(!enabled){screenAudio.dismiss();phoneAudio.release()}
 }
 function sound(hz,d=.146,v=.06,to=hz){
  if(!ac||!enabled||paused||!soundscape.prefs.fx)return
@@ -26,11 +26,11 @@ async function speak(win=false,fly=false,find=false){
  stopLine();let stamp=epoch
  let env=envelopes[cast[idx].key+(find?'Find':fly?'Fly':win?'Win':'')],duration=env.length/48
  let key=cast[idx].audio[find?3:fly?2:win?1:0],buffer
- try{if(enabled&&ac)buffer=await screenAudio.get('characters',key)}
+ try{if(enabled&&(ac||phoneAudio.active()))buffer=await screenAudio.recording('characters',key)}
  catch(err){if(stamp===epoch)screenAudio.failed(err,()=>{if(stamp===epoch)speak(win,fly,find)})}
  if(stamp!==epoch)return
- if(buffer){source=ac.createBufferSource();source.buffer=buffer;source.connect(screenAudio.output());source.start();duration=buffer.duration}
- line={fly,find,key,start:buffer?ac.currentTime:t,buffer:!!buffer,env,duration}
+ if(buffer){source=screenAudio.speaker(buffer);source.onended=()=>{if(stamp===epoch)line=null};source.start();duration=buffer.duration}
+ line={fly,find,key,start:buffer?(ac?.currentTime||0):t,buffer:!!buffer,env,duration}
  if(!fly&&!find)hint(win?'Amazing, you did it!':"Hello friends! I’m "+full[idx]+"!",duration+.45)
 }
 function face(name,d){
@@ -95,13 +95,13 @@ function updateRig(dt){
  secondary('Mane',p.spring*.29,0,-.12*p.turn+.061*p.spring)
  let level=0,round=0
  if(story.mode==='trail'&&!line&&story.talking>t){
-  ;[level,round]=speechShape(voiceSource?.buffer,ac.currentTime-story.lineAt,speechLevel(),story.spoken)
+  ;[level,round]=speechShape(voiceSource?.buffer,voiceTime(),speechLevel(),story.spoken)
   for(const key of ['Jaw','Gasp']){
    let bone=model.map[key];model.offsets.set(bone,bone.quaternion.clone());bone.rotation.x=.238*level
   }
  }
  if(line){
-  let u=((line.buffer?ac.currentTime:t)-line.start)/line.duration
+  let u=(source?.elapsed??((line.buffer?ac.currentTime:t)-line.start))/line.duration
   if(u>=1)line=null
   else {
    let f=clamp(u)*(line.env.length-1),i=Math.floor(f),val=mix(line.env[i],line.env[i+1]||0,f-i)
@@ -116,10 +116,22 @@ function updateRig(dt){
  angle+=Math.atan2(sin(goal-angle),cos(goal-angle))*(1-Math.exp(-dt*12))
  model.group.rotation.y=angle;model.group.position.set(p.x,p.y,-p.z)
 }
-async function choose(i){
+function showLoad(i){
+ $('loadBack').hidden=true;$('progress').hidden=false
+ $('loadTitle').textContent='Whisker Wonderland'
+ $('adventure').inert=true
+
  loading=true;overlay('');$('loading').hidden=false;$('coverpic').src=cast[i].pic
  $('note').textContent='Getting '+names[i]+' ready';$('progress').value=24
+}
+function finishLoad(){
+ $('progress').value=100
+ loading=false;overlay('');$('loading').hidden=true;$('adventure').inert=false
+}
+async function choose(i){
+ showLoad(i)
  await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))
+ if(!world)openWorld()
  stopLine()
  const raw=await modelBytes(cast[i].key)
  $('progress').value=68
@@ -135,8 +147,7 @@ async function choose(i){
  mode='';act=null;angle=yaw;gesture='';remain=0;p.vx=p.vz=p.speed=0;automatic=false;target=null
  $('who').textContent=names[i];$('portrait').src=$('coverpic').src
  ;[...$('roster').children].forEach((b,j)=>b.classList.toggle('active',j===i))
- $('progress').value=100;updateRig(0);view(1);world.update(p,t,0,stage);renderer.render(scene,camera)
- loading=false;overlay('');$('loading').hidden=true
+ finishLoad()
  if(stage!==3)face('Wave',2.49)
 }
 function setRun(on){run=on;$('run').setAttribute('aria-pressed',String(run))}
@@ -271,12 +282,15 @@ function view(dt){
  camera.lookAt(look)
 }
 function resize(){
- renderer.setPixelRatio(Math.min(1.65,devicePixelRatio,Math.sqrt(2300000/(innerWidth*innerHeight))))
+ if(!renderer)return
+ renderer.setPixelRatio(quality.ratio())
  renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight
  camera.fov=camera.aspect<.92?Math.min(79,Math.max(53,32/camera.aspect)):camera.aspect>1.85?48:43
  camera.updateProjectionMatrix()
 }
 function frame(now){
+ if(document.hidden){prev=now;requestAnimationFrame(frame);return}
+ quality.sample(now)
  presentation.tick()
  syncScore()
  let dt=clamp((now-prev)*.001,0,.099);prev=now
@@ -290,7 +304,17 @@ function frame(now){
  }
  requestAnimationFrame(frame)
 }
-function failure(err){screenAudio.error(err);$('loading').hidden=false;$('note').textContent='Could not open the meadow. '+err.message;console.error(err)}
+function failure(err){
+ console.error(err)
+ if(!screenAudio.active()){screenAudio.error(err);return}
+ loading=true;overlay('');$('loading').hidden=false;$('progress').hidden=true
+ $('loadTitle').textContent='Let’s try again'
+ $('note').textContent='This scene couldn’t open. Check the connection or the extracted game folder.'
+ const back=$('loadBack')
+ back.hidden=false
+ back.onclick=()=>{finishLoad();atlas.map()}
+ back.focus()
+}
 function initEvents(){
  try{enabled=localStorage.getItem('whisker.master')!=='off'}catch{}
  if(!enabled){
@@ -372,14 +396,17 @@ function initEvents(){
   $('roster').append(b)
  })
 }
-async function start(){
- await prepareResources()
- $('coverpic').src=cast[0].pic
+function openWorld(){
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  scene=new T.Scene();camera=new T.PerspectiveCamera(43,1,.09,126);resize()
- world=makeMeadow(scene);screenAudio.bootStep('Growing the meadow')
- initEvents();refreshStatus();await choose(0);screenAudio.bootStep('Opening the storybook')
- await buildStory();screenAudio.init();requestAnimationFrame(frame)
+ world=makeMeadow(scene)
+ set=makePicnic();set.root.visible=false;buildWaypoints()
+}
+async function start(){
+ await prepareResources()
+ initEvents();refreshStatus()
+ screenAudio.bootStep('Opening the map')
+ buildStory();screenAudio.init();quality.ready();requestAnimationFrame(frame)
 }
 start().catch(failure)

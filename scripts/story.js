@@ -20,13 +20,13 @@ async function say(text,clip,who=0){
  const stamp=voiceID
  clip=scriptMap[text]||clip
  story.speaker=who
- if(!ac)return
+ if(!ac&&!phoneAudio.active())return
  voicePending=true
  try{
   const folder=clip.endsWith('Win')?'characters':'story'
-  let b=await screenAudio.get(folder,clip)
+  let b=await screenAudio.recording(folder,clip)
   if(voiceID!==stamp)return
-  voiceSource=ac.createBufferSource();voiceSource.buffer=b;voiceSource.connect(screenAudio.output());story.spoken=clip;story.env=speechCurves[clip]||envelopes[clip];story.lineAt=ac.currentTime
+  voiceSource=screenAudio.speaker(b);story.spoken=clip;story.env=speechCurves[clip]||envelopes[clip];story.lineAt=ac?.currentTime||0
   voiceSource.onended=()=>{if(voiceID===stamp){story.talking=0;story.env=null;voiceSource=null}}
   voiceSource.start()
   if(clip==='SUNblend')story.blendClock=story.lineAt
@@ -44,25 +44,37 @@ function checkpoint(){
  saved=snap
  try{localStorage.setItem(storageKey,JSON.stringify(snap));story.local=true}catch{story.local=false}
 }
-async function buildStory(){
- $('loading').hidden=false;loading=true
+async function loadSunny(){
+ if(sunny)return
+ showLoad(1)
+
  const raw=await modelBytes(cast[1].key)
  sunny=await readCharacter(raw);scene.add(sunny.group)
  sunny.map=Object.fromEntries(sunny.bones.map(x=>[x.name,x]))
  sunny.actions=Object.fromEntries(sunny.clips.map(c=>[c.name,sunny.mixer.clipAction(c)]))
- set=makePicnic();buildWaypoints()
+ sunny.group.visible=false
+ finishLoad()
+}
+function buildStory(){
  try{hasBerry=localStorage.getItem(stickerKey)==='1'}catch{}
- try{let s=JSON.parse(localStorage.getItem(storageKey));if(s&&phaseNum[s.mode]&&[0,1,2].includes(s.level))saved=s}catch{}
+ try{let s=JSON.parse(localStorage.getItem(storageKey));if(validSave(s))saved=s}catch{}
  $('story').onclick=e=>{let q=e.target.closest('[data-do]');if(q&&!q.disabled)doStory(q.dataset.do)}
- $('bookHome').onclick=()=>{checkpoint();home()}
+ $('bookHome').onclick=()=>{checkpoint();home().catch(failure)}
  window.addEventListener('pagehide',checkpoint)
  $('fieldMusic').textContent=musicLabel()
- loading=false;$('loading').hidden=true;home();atlas.init()
+ loading=false;$('loading').hidden=true;atlas.init()
+}
+function validSave(s){
+ if(!s||!Object.hasOwn(phaseNum,s.mode)||![0,1,2].includes(s.level))return false
+ if(![-1,0,1].includes(s.route)||![0,1,2,3].includes(s.found)||![0,1,2,3].includes(s.fit))return false
+ if(s.mode==='trail'&&![0,-1,1].includes(s.direction))return false
+ return true
 }
 function fresh(level=0){return {level,found:0,fit:0,route:0,help:false,stamp:false,heard:false,choice:'',mode:'cover'}}
 async function home(){
  stopNarration();stopLine();stopPrompt()
- if(idx!==0)await choose(0)
+ if(!model||idx!==0)await choose(0)
+ if(!sunny)await loadSunny()
  story=fresh(saved?.level||0);enter('cover')
 }
 function releaseFace(){
@@ -71,12 +83,14 @@ function releaseFace(){
  model.q=null
 }
 function freePlay(){
+ scene.userData.quiz=false
  releaseFace()
- stopNarration();story.mode='free';set.root.visible=sunny.group.visible=false;set.weather(1);trailStyle(false);model.group.scale.setScalar(1)
+ stopNarration();story.mode='free';set.root.visible=false;if(sunny)sunny.group.visible=false;set.weather(1);trailStyle(false);model.group.scale.setScalar(1)
  $('playfield').hidden=false;$('story').hidden=true;$('actor').title='Choose a friend';$('bookHome').textContent='Storybook'
  world.blob.visible=world.fly.visible=true;restart()
 }
 function beginTrail(resume){
+ scene.userData.quiz=false
  releaseFace()
  stopNarration();story.mode='trail';story.starting=true;story.since=t;story.tickStage=story.tickDir=story.tickle=undefined
  $('story').hidden=true;$('playfield').hidden=false;$('bookHome').textContent='Save & stop';$('actor').title='Hear Kakoi'
@@ -266,7 +280,7 @@ function storyPose(r,name,dt,x,y,z,yaw,who){
  r.mixer.update(dt);r.q=r.map.Jaw.quaternion.clone();r.gq=r.map.Gasp.quaternion.clone()
  let level=0,round=0
  if(story.talking>t&&story.speaker===who){
-  ;[level,round]=speechShape(voiceSource?.buffer,ac.currentTime-story.lineAt,speechLevel(),story.spoken)
+  ;[level,round]=speechShape(voiceSource?.buffer,voiceTime(),speechLevel(),story.spoken)
   for(const b of ['Jaw','Gasp'])r.map[b].rotation.x=level*(name==='Sad'?.165:.238)
  }
  r.muzzle.deform(name,dt,level,round)
@@ -282,7 +296,7 @@ function sequence(){
  if(m==='blend'){
   // One continuous approved take. Use its audio clock, including on slow frames.
   if(!story.event){story.event=1;say('','SUNblend')}
-  const elapsed=story.blendClock!==null&&enabled&&ac&&ac.state!=='suspended'?ac.currentTime-story.blendClock:a
+  const elapsed=phoneAudio.active()?(voiceSource?.elapsed??a):story.blendClock!==null&&enabled&&ac&&ac.state!=='suspended'?ac.currentTime-story.blendClock:a
   const n=elapsed<.91?0:elapsed<1.53?1:elapsed<2.40?2:3
   if(n!==story.last){story.last=n;paint()}
   if(elapsed>3.60&&story.talking<=t){enter('rise');return true}
@@ -323,6 +337,7 @@ function drawStory(dt){
  const wide=camera.aspect>1.18,small=camera.aspect<.84
  const stacked=(puzzle||final)&&camera.aspect<=1.2
  if((puzzle||final)&&(!cardFrame||cardFrame.width!==innerWidth||cardFrame.height!==innerHeight))cardFrame=measureCard()
+ scene.userData.quiz=puzzle&&!stacked
  const cardRatio=puzzle?cardFrame.cardWidth/innerHeight:0
  const half=stacked?cardFrame.half:puzzle?Math.max(3.46,4.65/Math.max(.45,camera.aspect-cardRatio)):Math.max(3.46,3.61/camera.aspect)
  let z=8.8,y=final?(small?-.84:.11):hunt?1.42:1.32

@@ -1,0 +1,139 @@
+// Keep a single, gesture-started media element for iPhone. Spoken lines take
+// priority over the soundtrack. Both work even if Web Audio stops advancing.
+const phoneAudio=(()=>{
+ const query=new URLSearchParams(location.search)
+ const supported=!!window.Audio&&(/iPhone|iPod/i.test(window.navigator?.userAgent||'')||
+  (query.has('soundcheck')&&query.has('phone')))
+ let native=supported,player=null,session=null,previousType
+ let current='',url='',part=null,lastSong='',position=0,request=0
+ let mapBytes=null,probe=0,blocked=false,testing=false
+ const active=()=>native
+ function unlock(){
+  if(!supported)return
+  if(!session){
+   try{
+    const api=window.navigator?.audioSession
+    if(api){previousType=api.type;api.type='playback';session=api}
+   }catch{} // Optional on older iPhones.
+  }
+  if(!player){
+   player=new Audio()
+   player.setAttribute('playsinline','')
+   if(query.has('soundcheck'))setInterval(()=>{
+    if(!native)return
+    const m=$('audioMonitor')
+    m.hidden=false
+    m.textContent='Media · '+(current||'quiet')+' · '+player.currentTime.toFixed(1)+' s'+(player.paused?' · paused':'')
+   },200)
+  }
+ }
+ function stop(){
+  if(blocked)screenAudio.dismiss()
+  ++request;clearTimeout(probe)
+  if(player){
+   if(current.startsWith('music/')&&player.currentTime>0){
+    lastSong=current;position=player.currentTime
+   }
+   player.onended=player.onpause=player.onerror=null
+   player.pause()
+   if(url){player.removeAttribute('src');player.load();URL.revokeObjectURL(url);url=''}
+  }
+  current='';part=null;blocked=false;testing=false
+ }
+ function release(){
+  if(!supported)return
+  stop()
+  if(session){
+   try{if(session.type==='playback')session.type=previousType}catch{}
+   session=null
+  }
+ }
+ function play(id){
+  if(id!==request||!current||!enabled||document.hidden)return
+  blocked=false;clearTimeout(probe)
+  const retry=()=>{
+   if(id!==request||blocked||!enabled||document.hidden)return
+   blocked=true;clearTimeout(probe)
+   screenAudio.notify('Tap to hear the game.',()=>play(id))
+  }
+  player.onpause=()=>{if(player.paused&&!player.ended)retry()}
+  player.onerror=retry
+  try{
+   const before=player.currentTime
+   player.play()?.catch(retry)
+   probe=setTimeout(()=>{if(!player.ended&&player.currentTime===before)retry()},2400)
+  }catch{retry()}
+ }
+ function load(key,bytes,line=null,test=false){
+  stop()
+  const id=request
+  current=key;part=line;testing=test
+  url=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}))
+  player.loop=!line&&!test
+  player.src=url
+  // Some phones ignore element volume. Pause the score for dialogue.
+  try{player.volume=player.loop?.32:1}catch{}
+  if(player.loop&&lastSong===key&&position>0)try{player.currentTime=position}catch{}
+  player.onended=()=>{
+   if(id!==request)return
+   const done=part
+   stop();done?.onended?.()
+  }
+  play(id)
+ }
+ function score(cue){
+  if(!supported||!player)return
+  if(!enabled||document.hidden||paused){if(current)stop();return}
+  if(!native||part||testing||voicePending)return
+  const key=cue?'music/'+cue:''
+  if(key===current)return
+  stop()
+  if(!key)return
+  if(cue==='Atlas'&&mapBytes){load(key,mapBytes);mapBytes=null;return}
+  current=key
+  const id=request
+  screenAudio.bytes(key).then(bytes=>{
+   if(request===id)load(key,bytes)
+  }).catch(err=>{
+   if(request===id)screenAudio.failed(err,()=>{if(request===id){stop();syncScore()}})
+  })
+ }
+ function voice(key,bytes){
+  const item={
+   get elapsed(){return part===item?player.currentTime:0},
+   stop(){if(part===item)stop()},
+   start(){load(key,bytes,item)}
+  }
+  return item
+ }
+ function options(){
+  if(!supported||!enabled)return ''
+  return native?'Use Web Audio':'Use iPhone audio'
+ }
+ function toggle(){
+  stop();screenAudio.dismiss();native=!native
+  $('audioMonitor').hidden=true
+  syncScore()
+ }
+ function test(){
+  if(!supported||!enabled)return
+  screenAudio.dismiss()
+  stop();testing=true
+  const id=request
+  screenAudio.bytes('characters/Kakoi').then(bytes=>{
+   if(id===request)load('characters/Kakoi',bytes,null,true)
+  }).catch(err=>{if(id===request){stop();screenAudio.failed(err,test)}})
+ }
+ function cancelTest(){if(testing)stop()}
+ // Dismissing a blocked line must never leave the phonics sequence waiting.
+ function skipBlocked(){
+  if(!blocked)return
+  const done=part
+  if(done||testing){
+   stop()
+   done?.onended?.()
+  }
+ }
+ return {supported,active,unlock,release,score,voice,options,toggle,test,cancelTest,skipBlocked,
+  cache(bytes){if(supported)mapBytes=bytes}}
+})()

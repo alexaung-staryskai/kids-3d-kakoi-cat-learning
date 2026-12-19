@@ -195,10 +195,12 @@ function edgeDown(geo,items,tile){
 // matrices and leaf shadows together when switching to the distant geometry.
 function plantVisibility(scene){
  const frustum=new T.Frustum(),pv=new T.Matrix4(),prev=new T.Matrix4(),jobs=[]
- let first=true
+ let first=true,clear=false
  scene.onBeforeRender=(renderer,view,cam)=>{
   pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
-  if(!first && pv.equals(prev))return
+  const quiz=!!scene.userData.quiz
+  if(!first && quiz===clear && pv.equals(prev))return
+  clear=quiz
   first=false;prev.copy(pv);frustum.setFromProjectionMatrix(pv)
   for(const job of jobs)job(cam)
  }
@@ -243,6 +245,9 @@ function plantVisibility(scene){
    const lens=cam.projectionMatrix.elements[5],e=cam.matrixWorldInverse.elements
    for(let i=0;i<bounds.length;i++){
     const sphere=bounds[i]
+    // Keep the area between the quiz camera and the friends clear. Apply
+    // the same cut to the trees, their leaves and the fence behind the cards.
+    if(clear&&sphere.center.z>-23.5&&Math.abs(sphere.center.x)<11)continue
     if(!frustum.intersectsSphere(sphere))continue
     const p=sphere.center,d=-(e[2]*p.x+e[6]*p.y+e[10]*p.z+e[14])
     if(far && d>9 && sphere.radius*lens<.175*d)far.push(i)

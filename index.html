@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Whisker Wonderland · Kakoi Cat &amp; Friends</title>
+<link rel="icon" href="resources/portraits/Kakoi.jpg">
 <link rel="stylesheet" href="styles/game.css">
 <link rel="stylesheet" href="styles/storybook.css">
 <link rel="stylesheet" href="styles/adventure.css">
@@ -9,7 +10,7 @@
 </head>
 <body>
 <canvas aria-label="Whisker Meadow. Move with the arrow keys or tap a path."></canvas>
-<main id="playfield">
+<main id="playfield" hidden>
 <button id="actor" title="Choose a friend"><img alt="" id="portrait"><span id="who">Kakoi</span><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
 <button id="quest" title="Guide me along the trail"><svg id="butterflyMark" aria-hidden="true" viewBox="0 0 48 42"><path fill="#39c4ff" d="M24 23C-5 10 0 48 15 39q8-4 9-16M24 23c29-13 24 25 9 16q-8-4-9-16"/><path fill="#2683f1" d="M24 24C22 1-4-6 2 12q2 13 22 12M24 24C26 1 52-6 46 12q-2 13-22 12"/><g fill="#ffdd77"><circle cx="11" cy="13" r="3.7"/><circle cx="37" cy="13" r="3.7"/></g><path stroke="#804021" stroke-width="2" d="M18 5q6 1 6 14q0-13 6-14" fill="none"/><ellipse cx="24" cy="23" rx="3" ry="11" fill="#804021"/><circle cx="24" cy="14" r="5" fill="#be743d"/><circle cx="22" cy="13" r=".9"/><circle cx="26" cy="13" r=".9"/></svg><div><small id="place">Whisker Meadow</small><div id="goal">Jump for the button</div></div><div id="tokens"><i></i><i></i><i></i></div></button>
 <div id="top">
@@ -36,7 +37,7 @@
 <div id="finish" hidden><h1>Three golden buttons!</h1><p id="ending"></p></div>
 <div class="row"><button id="fieldMusic">♫ Music on</button><button id="worldMap">World map</button><button id="bookHome">Storybook</button><button id="again">Start over</button><button id="centre">Centre camera</button><button id="close" class="main">Resume</button></div>
 </section></div>
-<div class="cover" id="loading"><div><img id="coverpic" alt=""><h1>Whisker Meadow</h1><small id="note">Getting the trail ready</small><progress id="progress" max="100" value="10"></progress></div></div>
+<div class="cover" id="loading"><div><img id="coverpic" alt=""><h1 id="loadTitle">Whisker Wonderland</h1><small role="status" id="note">Getting the trail ready</small><progress aria-label="Scene loading" id="progress" max="100" value="10"></progress><button id="loadBack" hidden>Back to map</button></div></div>
 <section id="welcome" aria-labelledby="welcomeTitle">
  <div class="helloCard">
   <div class="welcomeFriends"><img alt="Kakoi" src="resources/portraits/Kakoi.jpg"><img alt="Sunny" src="resources/portraits/Sunny.jpg"></div>
@@ -51,6 +52,7 @@
   <button id="reloadGame" hidden>Try again</button>
  </div>
 </section>
+<output id="qaStats" hidden aria-live="off"></output>
 <output id="audioMonitor" hidden aria-live="off"></output>
 <div id="clipBox" role="status" hidden>
  <div class="audioStatus"><span id="clipText">Loading sound</span><span id="clipPercent"></span></div>
@@ -70,12 +72,14 @@
 <script src="scripts/stage.js"></script>
 <script src="scripts/soundscape.js"></script>
 <script src="scripts/presentation.js"></script>
+<script src="scripts/phone-audio.js"></script>
 <script src="scripts/screen-audio.js"></script>
 <script src="scripts/score.js"></script>
 <script src="scripts/story.js"></script>
 <script src="scripts/islands.js"></script>
 <script src="scripts/forest.js"></script>
 <script src="scripts/adventure.js"></script>
+<script src="scripts/quality.js"></script>
 <script src="scripts/game.js"></script>
 </body>
 </html>

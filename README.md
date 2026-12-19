@@ -1,12 +1,18 @@
 # Whisker Wonderland · Kakoi Cat & Friends
 
-Phase 6 · Review build 3 · 19 December 2026
+Phase 7 · Release candidate 1 · 19 December 2026
 
-Phases 1–5 are approved. Phase 6 is ready for review. Phase 7 covers independent device testing and optimisation.
+Phases 1–6 are approved. Phase 7 is in device review. See [QA.md](QA.md) for the iPhone test, measured improvements and remaining checks.
 
 Extract the entire ZIP, keep its folders together and open **index.html** in a modern WebGL 2 browser. Wait for the progress bar to reach 100%, then tap **Play with sound** to start the map music and coastal ambience. Choose **Play without sound** for quiet play. Choose an island, Friends, Stickers or Free play. The game also works on an ordinary static web host under any folder. No installation, account, internet connection or build step is required for local play.
 
 **toys.html** opens the optional interactive plush toy viewer. The game and viewer share the same toy models.
+
+## Phase 7 changes
+
+The map opens before the 3D models load. Selecting a scene downloads its characters. If a model fails to load, choose Back to map and try again. On slower devices the game can lower the 3D drawing resolution and restore it when performance improves. Camera zoom still starts at 0.75×. The loading bar sits above the controls, and foreground scenery clears during the quiz.
+
+On iPhone, Play with sound starts the preloaded music through a direct media player. The same player handles story dialogue, phonics and character recordings. It pauses the score during speech and resumes it afterward. Open Sound & motion from the map to test Kakoi’s voice or switch players. Desktop and iPad keep the existing mix.
 
 ## Speech and star reactions
 
@@ -18,7 +24,7 @@ Collect the three trail stars to see the happy butterfly pose. Kakoi turns towar
 
 The map prepares two audio files at launch. Each screen requests its own music, ambience and speech as needed. A smaller progress bar appears when preparing new sounds. The story waits for narration to load. Tap **Retry sound** if a download fails or **Tap to resume sound** if the browser pauses playback. The music, nature and action switches keep their individual settings. Choosing Play with sound turns music back on if all three were off.
 
-To check playback on a web host, add `?soundcheck` to the game URL. The small readout shows the audio context, current soundtrack and game output level. The peak during narration includes background sounds. It measures the mix inside the browser, without using the microphone.
+To check playback on a web host, add `?soundcheck` to the game URL. On iPhone the readout shows the current clip and playback position. With Web Audio it shows the audio context, current soundtrack and game output level. The peak during narration includes background sounds. It measures the mix inside the browser, without using the microphone.
 
 ## Phase 6 highlights
 
@@ -44,7 +50,7 @@ To check playback on a web host, add `?soundcheck` to the game URL. The small re
 - The new voice lines use the original cast settings and 48 Hz mouth animation curves. The spoken text is listed in `resources/dialogue.json`. The new scores are Across the Button Sea, Fireflies in the Ferns and An Invitation to Read.
 - Progress is stored locally under `whisker.phase5.1`. The original Sunny save keys are unchanged. A new file location may have separate storage, so Helping paw also unlocks the second story on a fresh device.
 
-## Review checks
+## Earlier Phase 6 checks
 
 Build 3 passed web and offline simulations for all 12 characters, the original smile, six other poses, speech and all three star reactions on both paths and in Alphabet Forest. Browser checks covered the picnic dialogue and the brook route through to the sound hunt.
 

@@ -12,11 +12,13 @@ function toggleScore(){
 function syncScore(){
  if(!screenAudio.active())return
  soundscape.sync()
- if(!ac||!ac.createGain)return
  let cue=enabled&&musicOn&&!document.hidden&&!paused?cues[story.mode]||'':''
+ phoneAudio.score(cue)
+ if(phoneAudio.active())cue=''
+ if(!ac||!ac.createGain)return
  if(!musicBus){musicBus=ac.createGain();musicBus.gain.value=0;musicBus.connect(screenAudio.output())}
  const phonics=/^[SUN](?:sound|lesson|name)$/.test(story.spoken||'')||
-  (story.spoken==='story_snake'&&ac.currentTime-story.lineAt<1.66)
+  (story.spoken==='story_snake'&&voiceTime()<1.66)
  const level=!cue?0:(story.mode==='blend'||phonics&&story.talking>t)?.022:(line||story.talking>t)?.105:.33
  if(priorLevel!==level){
   musicBus.gain.setTargetAtTime(level,ac.currentTime,!level?.028:level<priorLevel?.075:.57)
@@ -42,9 +44,10 @@ function syncScore(){
   s.start(0,pad);channel={s,g}
  }).catch(err=>{if(id===switchId)screenAudio.failed(err,()=>{if(id===switchId){desired='';syncScore()}})})
 }
+function voiceTime(){return voiceSource?.elapsed??((ac?.currentTime||0)-story.lineAt)}
 function speechLevel(){
- if(!story.env||!ac||!story.env.length||story.talking<=t)return 0
- let f=Math.max(0,(ac.currentTime-story.lineAt)*48),i=Math.floor(f)
+ if(!story.env||!story.env.length||story.talking<=t)return 0
+ let f=Math.max(0,(voiceTime())*48),i=Math.floor(f)
  return mix(story.env[i]||0,story.env[i+1]||0,f-i)
 }
 Object.assign(cues,{atlas:'Atlas',ability:'Paws',magic:'Forest'})

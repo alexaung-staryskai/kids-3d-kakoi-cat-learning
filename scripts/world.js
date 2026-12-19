@@ -206,7 +206,7 @@ function makeMeadow(scene){
   if(mesh.name)presentation.breeze(mesh.material)
   if(shell)presentation.breeze(shell.material,true)
   scene.add(mesh)
-  if(geometry===leaf||plantGeo.has(geometry))cull(mesh,items,shell)
+  cull(mesh,items,shell)
  }
  const buttons=[[-1.68,4.65],[-4.35,15],[4.35,15],[0,22.4]].map(([x,z])=>{
   let b=group();b.position.set(x,1.18,-z);scene.add(b)

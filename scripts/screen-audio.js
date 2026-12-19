@@ -17,7 +17,8 @@ const screenAudio=(()=>{
    display.hidden=false
    let lastVoice='',voicePeak=0
    setInterval(()=>{
-    meter.getFloatTimeDomainData(wave)
+    if(phoneAudio.active())return
+    display.hidden=false;meter.getFloatTimeDomainData(wave)
     let high=0
     for(let v of wave)high=Math.max(high,Math.abs(v))
     if(voiceSource&&story.spoken){
@@ -31,7 +32,7 @@ const screenAudio=(()=>{
   return meter
  }
  function bootStep(message){
-  const pct=Math.round(Math.min(8,++boot)*100/8)
+  const pct=Math.round(Math.min(5,++boot)*100/5)
   $('welcomeMeter').value=pct;$('welcomePercent').textContent=pct+'%'
   $('welcomeLabel').textContent=message
  }
@@ -74,7 +75,7 @@ const screenAudio=(()=>{
  }
  async function mapSounds(){
   await Promise.all(['music/Atlas','ambience/Coast'].map(async key=>{
-   try{await raw(key)}catch(err){console.warn('Will retry on Play',err.message)}
+   try{const b=await raw(key);if(key==='music/Atlas')phoneAudio.cache(b)}catch(err){console.warn('Will retry on Play',err.message)}
    bootStep('Preparing the map sounds')
   }))
  }
@@ -95,9 +96,31 @@ const screenAudio=(()=>{
   return job(v=>{if(tasks.has(task)){tasks.set(task,v);update()}}).finally(()=>{
    if(tasks.delete(task)){
     finished++;update()
-    if(!tasks.size)hide=setTimeout(()=>{$('clipBox').hidden=true},420)
+    if(!tasks.size)hide=setTimeout(()=>{$('clipBox').hidden=true},200)
    }
   })
+ }
+ function bytes(key){
+  return track(key,progress=>raw(key,progress))
+ }
+ async function recording(folder,name){
+  if(!phoneAudio.active())return get(folder,name)
+  const key=folder+'/'+name,data=await bytes(key)
+  const curve=speechCurves[name]||envelopes[name]
+  const result={key,data,duration:curve?.length/48||2}
+  // PCM data refines the mouth shape when decoding is available. Playback
+  // never waits for a decoder or for the Web Audio clock.
+  if(ac)get(folder,name).then(b=>{result.pcm=b}).catch(()=>{})
+  return result
+ }
+ function speaker(buffer){
+  if(buffer.data&&buffer.key){
+   const src=phoneAudio.voice(buffer.key,buffer.data)
+   Object.defineProperty(src,'buffer',{get:()=>buffer.pcm})
+   return src
+  }
+  const src=ac.createBufferSource()
+  src.buffer=buffer;src.connect(output());return src
  }
  function get(folder,name){
   const key=folder+'/'+name
@@ -133,15 +156,16 @@ const screenAudio=(()=>{
   notify('A sound couldn’t load.',action)
  }
  function check(){
-  if(!opened||!enabled||document.hidden||paused||loading)return
+  if(phoneAudio.active()||!opened||!enabled||document.hidden||paused||loading)return
   if(ac?.state==='running'){clearTimeout(resumeTimer);if(contextIssue)dismiss();return}
   if(!ac||ac.state==='suspended'||ac.state==='interrupted'||ac.state==='closed')
    notify('Sound is paused.',()=>syncScore(),true)
  }
  function unlock(){
-  if(!opened||!enabled)return
+  if(!opened||!enabled||document.hidden)return
+  phoneAudio.unlock()
   const Context=window.AudioContext||window.webkitAudioContext
-  if(!Context){notify('Audio is unavailable in this browser.',()=>syncScore(),true);return}
+  if(!Context){if(!phoneAudio.active())notify('Audio is unavailable in this browser.',()=>syncScore(),true);return}
   try{
    if(!ac){
     ac=new Context()
@@ -160,7 +184,7 @@ const screenAudio=(()=>{
     prime.buffer=ac.createBuffer(1,1,ac.sampleRate)
     prime.connect(ac.destination);prime.onended=()=>prime.disconnect();prime.start(0);primed=true
    }
-  }catch(err){console.warn('Audio startup',err);notify('Sound is paused.',()=>syncScore(),true)}
+  }catch(err){console.warn('Audio startup',err);if(!phoneAudio.active())notify('Sound is paused.',()=>syncScore(),true)}
  }
  function launch(withSound){
   if(opened||!ready)return
@@ -169,7 +193,7 @@ const screenAudio=(()=>{
   if(withSound){
    unlock()
    // An explicit sound start should be audible even after a previous silent play.
-   if(!musicOn&&!soundscape.prefs.nature&&!soundscape.prefs.fx)toggleScore()
+   if(!musicOn&&!soundscape.prefs.nature&&!soundscape.prefs.fx){story.mode='atlas';toggleScore()}
   }
   reflectSound()
   $('welcome').hidden=true;$('adventure').inert=false
@@ -184,19 +208,20 @@ const screenAudio=(()=>{
   $('playSound').onclick=()=>launch(true)
   $('playQuiet').onclick=()=>launch(false)
   $('retryAudio').onclick=()=>{const retryNow=retry;dismiss();unlock();retryNow?.()}
-  $('dismissAudio').onclick=dismiss
+  $('dismissAudio').onclick=()=>{phoneAudio.skipBlocked();dismiss()}
   $('playSound').focus()
   // Touch release and keyboard activation are also valid recovery gestures.
   for(const type of ['click','touchend','keydown'])window.addEventListener(type,()=>{
    if(opened&&enabled&&ac&&ac.state!=='running'&&!paused)unlock()
   },{capture:true,passive:true})
   window.addEventListener('pageshow',()=>{if(opened&&enabled)unlock()})
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlock()})
+  window.addEventListener('pagehide',phoneAudio.release)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)phoneAudio.release();else unlock()})
  }
  function error(err){
   if(opened)return
   $('welcomeLabel').textContent='The game couldn’t load. Check that the whole folder was extracted.'
   $('reloadGame').hidden=false;$('reloadGame').onclick=()=>location.reload()
  }
- return {output,get,warm,mapSounds,bootStep,active,init,unlock,failed,dismiss,launch,error}
+ return {output,bytes,recording,speaker,notify,get,warm,mapSounds,bootStep,active,init,unlock,failed,dismiss,launch,error}
 })()
