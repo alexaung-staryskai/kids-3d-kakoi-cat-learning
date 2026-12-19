@@ -52,7 +52,7 @@ async function buildStory(){
  $('bookHome').onclick=()=>{checkpoint();home()}
  window.addEventListener('pagehide',checkpoint)
  $('fieldMusic').textContent=musicLabel()
- loading=false;$('loading').hidden=true;home()
+ loading=false;$('loading').hidden=true;home();atlas.init()
 }
 function fresh(level=0){return {level,found:0,fit:0,route:0,help:false,stamp:false,heard:false,choice:'',mode:'cover'}}
 async function home(){
@@ -128,7 +128,7 @@ function enter(m){
  if(m==='hunt')story.pop=-10
  if(m==='rise'){story.catch=0;story.song=false}
  if(m==='make'){story.fit=story.fit||0}
- if(m==='page'){story.readAt=t;story.event=0}
+ if(m==='page'){atlas.recordSunny();story.readAt=t;story.event=0}
  checkpoint();paint();drawStory(0)
  if(m!=='cover'&&m!=='stop'&&m!=='end'&&m!=='blend')replay(false)
 }
@@ -146,7 +146,7 @@ function replay(manual=true){
  if(m==='place'&&manual)say('Put the sun above the tree.','warm')
  if(m==='rise')say('You brought the sun back! Now my picnic’s flying!','yay',1)
  if(m==='sunny')sing()
- if(m==='page'){story.readAt=t;story.event=0;story.lit=false;say(routeLine(),story.route<0?'butterfly':'yay');paint()}
+ if(m==='page'){atlas.recordSunny();story.readAt=t;story.event=0;story.lit=false;say(routeLine(),story.route<0?'butterfly':'yay');paint()}
 }
 function routeLine(){return story.route<0?'We followed a butterfly.':'We splashed in the brook.'}
 function sing(){
@@ -197,6 +197,7 @@ function helpAction(){
 }
 function doStory(k){
  unlock()
+ if(k==='map')return atlas.map()
  if(k==='music'){toggleScore();paint();return}
  if(k==='pause')return pauseBook()
  if(k==='home')return home()
@@ -406,7 +407,7 @@ function paint(){
  let head='',body='',dock='',props=''
  const replayBtn=button('listen',icon('sound'),'round','Hear again'),help=button('hint',icon('paw')+'Show me','assist')
  const tools=button('mute',icon(enabled?'sound':'mute'),'round',enabled?'Mute':'Turn sound on')+(n?button('pause',icon('pause'),'round','Pause and save'):'')
- $('tools').innerHTML=tools
+ $('tools').innerHTML=tools+(['cover','end','stop'].includes(m)?button('map','‹ Map','mapJump','World map'):'')
  if(n){
   head='<div class="chapter"><b>'+n+' / 6</b> '+chapters[n]+'</div>'
  }

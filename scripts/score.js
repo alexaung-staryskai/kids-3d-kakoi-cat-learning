@@ -45,3 +45,4 @@ function speechLevel(){
  let f=Math.max(0,(ac.currentTime-story.lineAt)*48),i=Math.floor(f)
  return mix(story.env[i]||0,story.env[i+1]||0,f-i)
 }
+Object.assign(cues,{atlas:'Atlas',ability:'Puzzle',magic:'Forest'})

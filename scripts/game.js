@@ -265,6 +265,7 @@ function frame(now){
  let dt=clamp((now-prev)*.001,0,.099);prev=now
  if(!paused&&!loading){
   acc+=dt;while(acc>=step&&!paused){tick(step);acc-=step}
+  if(atlas.active()){atlas.draw(dt);requestAnimationFrame(frame);return}
   if(!inField()){drawStory(dt);renderer.render(scene,camera);requestAnimationFrame(frame);return}
   if(t>hintUntil&&!$('hint').hidden)$('hint').hidden=true
   world.update(p,t,dt,stage);updateRig(dt);view(dt);trailUI();renderer.render(scene,camera)
@@ -293,6 +294,7 @@ function initEvents(){
  $('jump').onclick=e=>{if(!e.detail)jump()}
  window.addEventListener('keydown',e=>{
   if(loading)return
+  if(atlas.active()){atlas.key(e);return}
   if(!inField()){storyKey(e);return}
   if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)overlay(paused?'':'help');return}
   if(paused)return
@@ -308,7 +310,7 @@ function initEvents(){
  })
  window.addEventListener('keyup',e=>delete keys[e.code])
  window.addEventListener('blur',resetControls)
- document.addEventListener('visibilitychange',()=>{syncScore();if(document.hidden&&!paused){checkpoint();if(inField())overlay('help');else if(!['cover','end','stop'].includes(story.mode))pauseBook()}})
+ document.addEventListener('visibilitychange',()=>{syncScore();if(document.hidden&&!paused){checkpoint();if(atlas.active())atlas.pause();else if(inField())overlay('help');else if(!['cover','end','stop'].includes(story.mode))pauseBook()}})
  const disk=$('stick')
  disk.onpointerdown=e=>{stick=e.pointerId;disk.setPointerCapture(stick);disk.onpointermove(e)}
  disk.onpointermove=e=>{

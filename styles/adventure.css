@@ -1,0 +1,131 @@
+#story .mapJump{position:fixed;top:var(--top);left:var(--left);padding:6px 15px;font-size:17px}
+#adventure{position:fixed;inset:0;z-index:2;color:#273953;font-size:clamp(15px,2.05vmin,22px);text-align:center;--sea:#136e78;--red:#de4760;--pad:clamp(12px,2.4vmin,26px);touch-action:pan-y}
+#adventure button{font-weight:800;min-height:44px;line-height:1.14;padding:.55em 1em;transition:transform .17s,filter .17s;white-space:normal;touch-action:manipulation}
+#adventure button:hover{filter:brightness(1.045);transform:translateY(-3px)}
+#adventure button:active{transform:translateY(3px)}
+#adventure button:focus-visible{outline:4px solid #5d3695;outline-offset:3px}
+#adventure h1,#adventure h2,#adventure h3,#adventure h4{margin:0;line-height:1.1}
+#adventure h1,#adventure h2,#adventure h3{font-family:Georgia,serif;letter-spacing:-.03em}
+#adventure svg{flex-shrink:0;width:1.32em;height:1.32em}
+#adventure .p5go{background:linear-gradient(#fa7882,#de3659);border-color:#fff8e3;box-shadow:0 5px #9b3250,0 8px 15px #5224302c;color:white;text-shadow:0 2px #ae2d50;padding:.65em 1.45em}
+#adventure .p5round{border-radius:50%;padding:0;width:2.55em;min-width:44px;height:2.55em}
+#adventure .p5chosen{background:#166d75;box-shadow:0 4px #10455b;color:white}
+#adventure .p5off{text-decoration:line-through;color:#b14842}
+.p5ocean{background:url("../resources/water.svg"),radial-gradient(ellipse at 43% -15%,#fffae2 2%,#a9eced 43%,#71d6e4 80%,#57c5d6 100%);position:absolute;inset:0;overflow:auto;touch-action:pan-y;display:flex;align-items:center;flex-direction:column;padding:clamp(62px,10vh,110px) 0 1.8vh}
+.p5top{position:absolute;z-index:4;inset:var(--pad) var(--pad) auto;display:flex;align-items:center;justify-content:space-between;gap:7px;pointer-events:none}
+.p5top>div,.p5foot,.p5answers,.p5modes,.p5pair{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.5vmin,19px)}
+.p5top button{pointer-events:auto}
+.p5middle{background:#fff7df;border-radius:999px;padding:.62em 1.25em;line-height:1.13;box-shadow:0 4px #bb805c,0 7px 12px #6a35351a;border:3px solid #fff}
+.p5ocean .p5middle{background:none;border:none;box-shadow:none;letter-spacing:.22em;color:#236377;font-size:.85em;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.p5ocean h1{font-size:clamp(38px,min(8.5vh,7.3vw),100px);color:#293a5c;-webkit-text-stroke:.126em #fffbed;paint-order:stroke fill;text-shadow:0 .104em #db9c58,0 .15em .19em #2760824a}
+.p5archipelago{width:min(97vw,154vh,1580px);flex:1;position:relative;min-height:310px;margin:1.1vh 0 1.2vh;max-height:80vw}
+#adventure .p5line{position:absolute;inset:0;width:100%;height:100%;opacity:.92;filter:drop-shadow(0 2px 0 #2d7e9336)}
+#adventure .p5island{position:absolute;top:0;width:25%;height:49%;padding:0;display:flex;flex-direction:column;justify-content:flex-end;gap:0;background:transparent;box-shadow:none;border:none;border-radius:25%}
+.w0{left:0}.w1{left:25%}.w2{left:50%}.w3{left:75%}.w4{left:62.5%}.w5{left:37.5%}.w6{left:12.5%}
+#adventure .w4,#adventure .w5,#adventure .w6{top:49%}
+#adventure .isle{height:78%;width:100%;max-width:100%;flex-shrink:1;min-height:0;filter:drop-shadow(0 5px 0 #18778d44)}
+.p5face{position:absolute;top:20%;left:9%;border-radius:50%;padding:4px;background:#fff8d7;box-shadow:0 4px #ae6e46,0 8px 18px #2943594f;width:min(32%,10vh);transform:rotate(-8deg);overflow:hidden}
+.p5face img{width:100%;border-radius:50%;display:block;aspect-ratio:1;object-fit:cover}
+.p5sign{border-radius:1.8em;background:#fffae9;box-shadow:0 4px #c38159,0 8px 12px #16486f29;border:3px solid #fff;position:relative;padding:.42em 1.05em .44em;margin-top:-6%;font-size:clamp(13px,min(1.65vw,2.37vh),27px)}
+.p5sign small,.p5friend small{display:block;font-size:.75em;color:#187779;margin-top:.26em}
+.w0 .p5sign,.w1 .p5sign{background:#fff1b1;border-color:#fff9de}
+.w1 .p5sign small,.w0 .p5sign small{color:#a43747}
+.p5foot{margin:auto auto max(9px,env(safe-area-inset-bottom))}
+.p5veil{position:absolute;inset:0;z-index:6;background:#1532567d;backdrop-filter:blur(5px);display:grid;place-items:center;padding:var(--pad)}
+.p5card,.p5question{background:radial-gradient(ellipse at 14% 18%,#fffdf2,#fff2cd);border:5px solid #fffff4;box-shadow:0 7px #d69e64,0 12px #834957,0 21px 30px #44355435;border-radius:clamp(24px,5vmin,56px);padding:clamp(20px,4.6vmin,56px);position:relative}
+.p5card{width:min(1010px,95vw);max-height:calc(100dvh - 2 * var(--pad) - 16px);overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.p5card.p5narrow{width:min(640px,94vw)}
+#adventure .p5card h2{font-size:clamp(26px,5.3vmin,64px);margin:0 30px .2em;color:#303350}
+#adventure .p5card h3{font-size:clamp(23px,3.7vmin,44px);margin-bottom:.5em}
+#adventure .p5card h4{margin:1.3em auto .75em;color:#216f7c}
+.p5card p{margin:.75em auto 1.25em;max-width:33em;line-height:1.4}
+.p5card .p5x{position:absolute;right:11px;top:10px;z-index:1}
+.p5card>.p5go{margin:0 auto}
+.p5location{height:min(18vh,170px);margin:6px auto}
+#adventure .p5location svg{height:100%}
+.p5grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:1.4em auto .2em}
+#adventure .p5friend{font-size:.95em;flex:1;justify-content:flex-start;display:flex;text-align:left;padding:.46em .62em;gap:.6em;width:100%;background:white;border-color:#ffdf99;min-height:3.7em;box-shadow:0 4px #c4875b;border-radius:1.15em}
+.p5friend img,.p5answers img{max-width:3em;border-radius:50%;aspect-ratio:1;object-fit:cover}
+#adventure .p5friend .pic{width:2.2em;height:2.2em;stroke:none}
+.p5friend span{flex:1}
+.p5missing img,.p5missing svg{filter:grayscale(1);opacity:.53}
+.p5modes{margin:.95em auto 1.4em;font-size:.88em;gap:6px}
+#adventure .p5modes button{padding:.45em .8em}
+.p5dock{position:absolute;bottom:max(3vh,24px,env(safe-area-inset-bottom));left:50%;width:min(860px,95vw);transform:translateX(-50%)}
+.p5question{width:fit-content;min-width:min(30em,94vw);max-width:100%;margin:auto;padding:clamp(14px,2.4vh,32px) clamp(18px,3.7vw,48px);outline:2px dashed #e5be86;outline-offset:-10px}
+.p5question h3{font-size:clamp(23px,3.55vmin,40px);color:#492e40}
+.p5answers{margin:clamp(15px,2.4vh,29px) auto 3px}
+#adventure .p5answers button:not(.p5go,.p5chosen,.p5round){background:#e0f5fa;box-shadow:0 4px #75a8bd}
+.p5answers strong,.p5used{font-size:1.5em}
+.p5used{min-width:2em;color:#2d8e67}
+#adventure .p5large{font-size:1.44em;min-width:2.7em;padding:.36em .6em}
+.p5dim{opacity:.6}
+.p5ribbon{position:absolute;top:13.2%;left:50%;transform:translateX(-50%);border-radius:24px;background:#ffed9d;color:#694120;padding:.41em .97em;box-shadow:0 4px #da9358;white-space:nowrap}
+#adventure .p5pick{position:absolute;padding:0;width:clamp(62px,12vmin,142px);height:clamp(62px,12vmin,142px);transform:translate(-50%,-50%);border:2px dashed #fff9bc;box-shadow:0 0 16px #ffe145;background:#ffef8e15}
+#adventure .p5pick svg{position:absolute;top:-10%;right:-6%;animation:p5twinkle 1s ease-in-out infinite alternate}
+@keyframes p5twinkle{to{transform:rotate(25deg) scale(1.22)}}
+#adventure button.p5guide{outline:4px solid #f5bd3b;outline-offset:3px}
+@media(max-width:760px){
+ .p5ocean .p5middle{display:none}
+ .p5grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 7px}
+ .p5friend img,.p5answers img{max-width:2.1em}
+ .p5top{font-size:14px}.p5middle{padding:.55em .85em}
+ .p5pair{gap:8px}
+ .p5answers{gap:8px}
+ #adventure .p5answers button,#adventure .p5modes button{padding:.45em .58em}
+ .p5question{padding:17px 14px}
+ .p5question h3{font-size:21px}
+ .p5ribbon{font-size:14px;top:15%}
+}
+@media(max-aspect-ratio:9/10){
+ .p5ocean{padding:76px 0 7px}
+ .p5ocean h1{font-size:8vw}
+ .p5archipelago{width:97%;max-height:none;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);min-height:518px}
+ #adventure .p5island{position:relative;inset:auto;width:100%;height:100%;min-height:0}
+ .p5line{display:none}
+ #adventure .w6{grid-column:1/3;width:50%;margin:auto}
+ .p5face{width:min(29%,6vh);left:10%}
+ .p5sign{font-size:clamp(13px,3.85vw,22px);padding:.32em .7em}
+ #adventure .p5friend{font-size:13px;padding:.35em .42em;gap:4px}
+ #adventure .p5grid .p5friend svg{width:14px}
+ #adventure .p5card{padding:22px 11px}
+ .p5card .p5x{top:6px;right:6px}
+ .p5question h3{font-size:clamp(19px,5.35vw,28px)}
+ .p5dock{bottom:max(5.5vh,env(safe-area-inset-bottom))}
+ .p5answers{flex-wrap:wrap;font-size:14px}
+ #story .mapJump{font-size:14px;min-height:39px;padding:5px 10px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .p5ocean{padding:11px 0 3px}
+ .p5ocean h1{font-size:7.5vh}
+ .p5ocean .p5middle,.p5location{display:none}
+ .p5archipelago{min-height:245px;max-height:none}
+ .p5sign{font-size:12px;padding:.3em .78em}
+ .p5face{left:15%}
+ #adventure button{min-height:36px;padding:.32em .76em}
+ #adventure .p5round{min-width:36px}
+ .p5dock{bottom:14px}
+ .p5question{padding:10px 18px;outline:none;border-width:3px;box-shadow:0 4px #d69e64,0 7px #834957;display:flex;align-items:center;gap:16px}
+ .p5question h3{font-size:19px}
+ .p5answers{margin:0;flex-shrink:0}
+ .p5ribbon{top:20%;left:17%;font-size:12px}
+ .p5foot{margin-bottom:4px}
+}
+@media(prefers-reduced-motion:reduce){#adventure *{animation:none!important;transition:none!important}}
+.p5pip{filter:grayscale(1);opacity:.36}
+.p5pip.p5lit{filter:none;opacity:1;transform:scale(1.24)}
+#adventure .p5pick{transition:none}
+@media(max-height:460px) and (orientation:landscape){#adventure .p5answers{max-width:54vw;flex-wrap:wrap}.p5answers button{font-size:14px}.p5question h3{font-size:17px}}
+/* A moving target must keep its centre while pressed, including on touchscreens. */
+#adventure button.p5pick:is(:hover,:active,:focus){transform:translate(-50%,-50%)}
+@media(max-aspect-ratio:9/10) and (max-height:725px){
+ .p5archipelago{min-height:406px}
+ .p5ocean{padding-top:68px}
+ .p5sign{font-size:13px;padding:.28em .79em}
+}
+@media(max-height:420px) and (orientation:landscape){
+ .p5archipelago{min-height:209px}
+ .p5ocean h1{font-size:min(4.5vw,7.5vh)}
+ .p5sign{font-size:11px}
+ .p5ocean{padding-top:18px}
+}

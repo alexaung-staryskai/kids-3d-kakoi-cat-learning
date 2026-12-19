@@ -256,7 +256,7 @@ function plushWorkshop(felt){
   const a=snakeToy(items[0]),u=umbrellaToy(items[1]),nest=basketNest(items[2]),b=chick(items[2])
   return {...a,...u,...b,nest}
  }
- return {butterfly,garden}
+ return {butterfly,garden,umbrellaToy}
 }
 function poseToyGarden(s,t,found,pop){
  const opened=found>=2?1:found===1?.42:0

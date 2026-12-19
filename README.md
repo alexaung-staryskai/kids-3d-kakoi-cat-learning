@@ -1,8 +1,29 @@
-# Where Is Sunny’s Sun? · Kakoi Cat & Friends
+# Whisker Wonderland · Kakoi Cat & Friends
 
-Extract the entire ZIP, keep its folders together and open **index.html** in a modern WebGL 2 browser. Tap Start story or Free play. The game also works on an ordinary static web host under any folder. No installation, account, internet connection or build step is required for local play.
+Phase 5 · Review build 1
+
+Extract the entire ZIP, keep its folders together and open **index.html** in a modern WebGL 2 browser. The game opens on the world map. Choose an island, Friends, Stickers or Free play. The game also works on an ordinary static web host under any folder. No installation, account, internet connection or build step is required for local play.
 
 **toys.html** opens the optional interactive plush toy viewer. The game and viewer share the same toy models.
+
+## Where to start
+
+- Whisker Meadow opens the approved Sunny story. Reach the last page to open Kakoi’s story. Tap the strawberry to add it to your stickers.
+- To go straight to the new content, select Alphabet Forest and play Helping paw. Offer to help Kakoi’s friend, then choose Kakoi’s story.
+- In The Missing Magic Words, follow flowers or fireflies, ask Lord Velvet Fang to open the gate, thank him for the page and invite him to read. A kind choice changes what happens on screen. Try again as often as you like.
+- Pictures adds visual clues. Sounds lets you hear both choices before selecting Say it! Reading asks for the missing words. No microphone is used. Use the speaker button to hear a prompt again and Pause to take a break.
+- Each of the 12 friend activities earns a portrait sticker. The two story stickers bring the total to 14. Replaying earns no duplicates. The forest page remembers the last completed route. Short activities restart when you leave them. The two full stories have separate checkpoints.
+- All seven destinations have playable activities. The five destinations beyond the meadow and forest use the same forest stage for short games. Their full episodes and separate 3D worlds remain planned.
+
+## What changed in Phase 5
+
+- The map, activities and branching story are in `scripts/islands.js`, `scripts/adventure.js` and `scripts/forest.js`. Their styling is in `styles/adventure.css`.
+- The new voice lines use the original cast settings and 48 Hz mouth animation curves. The spoken text is listed in `resources/dialogue.json`. The new scores are Across the Button Sea, Fireflies in the Ferns and An Invitation to Read.
+- Progress is stored locally under `whisker.phase5.1`. The original Sunny save keys are unchanged. A new file location may have separate storage, so Helping paw also unlocks the second story on a fresh device.
+
+## Review checks
+
+The simulated hosted and direct-file runs cover the original Sunny scenes, camera, routes, characters and music, all 12 activities, both forest trails across three learning modes, retries and 14 rewards. Live browser checks cover the story, choice feedback, small-screen layout, saving and reloading. Physical phone and tablet tests and a listening review of the new dialogue are still pending.
 
 ## Project layout
 

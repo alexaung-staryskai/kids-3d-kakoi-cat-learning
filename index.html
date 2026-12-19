@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Where Is Sunny’s Sun? · Kakoi Cat &amp; Friends</title>
+<title>Whisker Wonderland · Kakoi Cat &amp; Friends</title>
 <link rel="stylesheet" href="styles/game.css">
 <link rel="stylesheet" href="styles/storybook.css">
+<link rel="stylesheet" href="styles/adventure.css">
 </head>
 <body>
 <canvas aria-label="Whisker Meadow. Move with the arrow keys or tap a path."></canvas>
@@ -26,11 +27,12 @@
  <div id="tools"></div><div id="heading"></div>
  <div id="props"></div><div id="spread"></div><div id="dock" aria-live="polite"></div>
 </section>
+<section id="adventure" hidden aria-label="Whisker Wonderland"></section>
 <div class="cover" id="panel" hidden><section class="paper" role="dialog" aria-modal="true">
 <div id="select" hidden><h1>Choose a friend</h1><div id="roster"></div></div>
 <div id="help" hidden><h1>Whisker Meadow</h1><p>Find a butterfly by tapping its blue wings or walking close to it. Watch your friend smile! Follow the three stars in the story or collect three golden buttons in free play. Jump over the little log, pick a path and follow it back to the meadow.</p><p>Move with the stick, arrow keys or WASD. Hold Shift to run, press Space to jump. Tap a path to walk or tap the top goal for a helping paw.</p><p>Drag to look around. Zoom with + and −, pinch or scroll. Tap the zoom number or press 0 to reset. Tap a friend to hear their voice.</p></div>
 <div id="finish" hidden><h1>Three golden buttons!</h1><p id="ending"></p></div>
-<div class="row"><button id="fieldMusic">♫ Music on</button><button id="bookHome">Storybook</button><button id="again">Start over</button><button id="centre">Centre camera</button><button id="close" class="main">Resume</button></div>
+<div class="row"><button id="fieldMusic">♫ Music on</button><button id="worldMap">World map</button><button id="bookHome">Storybook</button><button id="again">Start over</button><button id="centre">Centre camera</button><button id="close" class="main">Resume</button></div>
 </section></div>
 <div class="cover" id="loading"><div><img id="coverpic" alt=""><h1>Whisker Meadow</h1><small id="note">Getting the trail ready</small><progress id="progress" max="100" value="10"></progress></div></div>
 <script src="scripts/vendor/three.js"></script>
@@ -44,6 +46,9 @@
 <script src="scripts/stage.js"></script>
 <script src="scripts/score.js"></script>
 <script src="scripts/story.js"></script>
+<script src="scripts/islands.js"></script>
+<script src="scripts/forest.js"></script>
+<script src="scripts/adventure.js"></script>
 <script src="scripts/game.js"></script>
 </body>
 </html>
