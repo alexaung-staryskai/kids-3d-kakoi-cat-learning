@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Where Is Sunny’s Sun? · Kakoi Cat &amp; Friends</title>
+<link rel="stylesheet" href="styles/game.css">
+<link rel="stylesheet" href="styles/storybook.css">
+</head>
+<body>
+<canvas aria-label="Whisker Meadow. Move with the arrow keys or tap a path."></canvas>
+<main id="playfield">
+<button id="actor" title="Choose a friend"><img alt="" id="portrait"><span id="who">Kakoi</span><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+<button id="quest" title="Guide me along the trail"><svg id="butterflyMark" aria-hidden="true" viewBox="0 0 48 42"><path fill="#39c4ff" d="M24 23C-5 10 0 48 15 39q8-4 9-16M24 23c29-13 24 25 9 16q-8-4-9-16"/><path fill="#2683f1" d="M24 24C22 1-4-6 2 12q2 13 22 12M24 24C26 1 52-6 46 12q-2 13-22 12"/><g fill="#ffdd77"><circle cx="11" cy="13" r="3.7"/><circle cx="37" cy="13" r="3.7"/></g><path stroke="#804021" stroke-width="2" d="M18 5q6 1 6 14q0-13 6-14" fill="none"/><ellipse cx="24" cy="23" rx="3" ry="11" fill="#804021"/><circle cx="24" cy="14" r="5" fill="#be743d"/><circle cx="22" cy="13" r=".9"/><circle cx="26" cy="13" r=".9"/></svg><div><small id="place">Whisker Meadow</small><div id="goal">Jump for the button</div></div><div id="tokens"><i></i><i></i><i></i></div></button>
+<div id="top">
+<button id="audio" class="round" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button id="pause" class="round" aria-label="Pause and help"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5"/></svg></button></div>
+<div id="zoom" role="group" aria-label="Camera zoom"><button id="zoomIn" title="Zoom in (+)" aria-label="Zoom in">+</button><button id="zoomLevel" title="Reset view (0)" aria-label="Reset view">0.75×</button><button id="zoomOut" title="Zoom out (−)" aria-label="Zoom out">−</button></div>
+<div id="stick" aria-label="Move"><span></span><span class="turn90"></span><span class="turn180"></span><span class="turn270"></span><div id="nub"></div></div>
+<div id="friends">
+<button id="wave"><svg viewBox="0 0 24 24"><path d="M7 13 4 7q0-3 2-2l4 6-3-8q1-2 3 0l3 7-2-8q2-2 3 1l2 7-1-5q2-2 3 1l2 8c1 8-10 12-15 4l-3-5q0-3 2-2z" fill="#ffc35a" stroke-width="1.6"/></svg>Wave</button>
+<button id="talk"><svg viewBox="0 0 24 24"><path d="M3 11a9 8 0 1 1 6 7l-5 2 1-5z"/><path d="M9 10h.1m3.2 0h.1m3.2 0h.1"/></svg>Talk</button></div>
+<div id="hint" role="status">Tap the trail or use the arrow keys</div>
+<div id="actions"><button class="round" id="run" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-14 7 7-7 7" stroke-width="3.4"/></svg>Run</button>
+<button id="jump"><svg viewBox="0 0 24 24"><path d="m4 11 8-8 8 8M12 4v13M5 21h14" stroke-width="3.5"/></svg>Jump</button></div>
+<div id="choice" hidden><button id="left">← Butterfly</button><button id="right">Brook →</button></div>
+</main>
+<section id="story" hidden aria-label="Where Is Sunny’s Sun?">
+ <div id="tools"></div><div id="heading"></div>
+ <div id="props"></div><div id="spread"></div><div id="dock" aria-live="polite"></div>
+</section>
+<div class="cover" id="panel" hidden><section class="paper" role="dialog" aria-modal="true">
+<div id="select" hidden><h1>Choose a friend</h1><div id="roster"></div></div>
+<div id="help" hidden><h1>Whisker Meadow</h1><p>Find a butterfly by tapping its blue wings or walking close to it. Watch your friend smile! Follow the three stars in the story or collect three golden buttons in free play. Jump over the little log, pick a path and follow it back to the meadow.</p><p>Move with the stick, arrow keys or WASD. Hold Shift to run, press Space to jump. Tap a path to walk or tap the top goal for a helping paw.</p><p>Drag to look around. Zoom with + and −, pinch or scroll. Tap the zoom number or press 0 to reset. Tap a friend to hear their voice.</p></div>
+<div id="finish" hidden><h1>Three golden buttons!</h1><p id="ending"></p></div>
+<div class="row"><button id="fieldMusic">♫ Music on</button><button id="bookHome">Storybook</button><button id="again">Start over</button><button id="centre">Centre camera</button><button id="close" class="main">Resume</button></div>
+</section></div>
+<div class="cover" id="loading"><div><img id="coverpic" alt=""><h1>Whisker Meadow</h1><small id="note">Getting the trail ready</small><progress id="progress" max="100" value="10"></progress></div></div>
+<script src="scripts/vendor/three.js"></script>
+<script src="scripts/resources.js"></script>
+<script src="scripts/load.js"></script>
+<script src="scripts/physics.js"></script>
+<script src="scripts/felt.js"></script>
+<script src="scripts/toys.js"></script>
+<script src="scripts/world.js"></script>
+<script src="scripts/learning.js"></script>
+<script src="scripts/stage.js"></script>
+<script src="scripts/score.js"></script>
+<script src="scripts/story.js"></script>
+<script src="scripts/game.js"></script>
+</body>
+</html>
