@@ -191,6 +191,8 @@ function makeMeadow(scene){
  for(let i=0;i<xyz.count;i++)xyz.setY(i,ground(xyz.getX(i),13-xyz.getZ(i)))
  geo.computeVertexNormals()
  let field=thing(scene,geo,felt.finish(new T.MeshStandardMaterial({map:tex,roughness:1}),true),0,0,-13,[1,1,1]);field.receiveShadow=true
+ presentation.groundLight(field.material)
+ const drift=presentation.garden(scene)
  const cull=plantVisibility(scene)
  for(let [geometry,items] of batches){
   let shell
@@ -201,6 +203,8 @@ function makeMeadow(scene){
    mesh.material=padShadows(puff,items,felt.finish(new T.MeshStandardMaterial()))
    shell=edgeDown(puff,items,felt.tile);scene.add(shell)
   }
+  if(mesh.name)presentation.breeze(mesh.material)
+  if(shell)presentation.breeze(shell.material,true)
   scene.add(mesh)
   if(geometry===leaf||plantGeo.has(geometry))cull(mesh,items,shell)
  }
@@ -228,10 +232,12 @@ function makeMeadow(scene){
  let blob=thing(scene,new T.PlaneGeometry(2.44,1.45),new T.MeshBasicMaterial({transparent:true,map:new T.CanvasTexture(sh),depthWrite:false}),0,.02,0,[1,1,1]);blob.rotation.x=-PI/2
  let ripple=[]
  function splash(x,z){
+  soundscape.emit('water')
   let m=thing(scene,new T.RingGeometry(.91,1,32),new T.MeshBasicMaterial({color:0xf8ffff,transparent:true,depthWrite:false}),x,ground(x,z)+.053,-z,[1,1,1])
   m.rotation.x=-PI/2;ripple.push({m,t:0})
  }
  function update(p,t,dt,stage){
+  drift(p.x,-p.z)
   sun.target.position.set(p.x,p.y+1,-p.z);sun.position.set(p.x-8,12+p.y,6-p.z)
   let floor=ground(p.x,p.z)+(atLog(p.x,p.z)?.438:0)
   blob.position.set(p.x,floor+.031,-p.z);blob.material.opacity=1-clamp((p.y-floor)*.55)

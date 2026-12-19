@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="styles/game.css">
 <link rel="stylesheet" href="styles/storybook.css">
 <link rel="stylesheet" href="styles/adventure.css">
+<link rel="stylesheet" href="styles/presentation.css">
 </head>
 <body>
 <canvas aria-label="Whisker Meadow. Move with the arrow keys or tap a path."></canvas>
@@ -35,6 +36,7 @@
 <div class="row"><button id="fieldMusic">♫ Music on</button><button id="worldMap">World map</button><button id="bookHome">Storybook</button><button id="again">Start over</button><button id="centre">Centre camera</button><button id="close" class="main">Resume</button></div>
 </section></div>
 <div class="cover" id="loading"><div><img id="coverpic" alt=""><h1>Whisker Meadow</h1><small id="note">Getting the trail ready</small><progress id="progress" max="100" value="10"></progress></div></div>
+<div id="storyFX" aria-hidden="true"></div>
 <script src="scripts/vendor/three.js"></script>
 <script src="scripts/resources.js"></script>
 <script src="scripts/load.js"></script>
@@ -44,6 +46,8 @@
 <script src="scripts/world.js"></script>
 <script src="scripts/learning.js"></script>
 <script src="scripts/stage.js"></script>
+<script src="scripts/soundscape.js"></script>
+<script src="scripts/presentation.js"></script>
 <script src="scripts/score.js"></script>
 <script src="scripts/story.js"></script>
 <script src="scripts/islands.js"></script>

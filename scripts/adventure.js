@@ -85,7 +85,11 @@ const atlas=(()=>{
  const friend=i=>btn('skill'+i,pic(i)+'<span><b>'+names[i]+'</b><small>'+quests[i][0]+'</small></span>'+(pocket.skills.includes(i)?icon('star'):''),'p5friend')
  function drawMap(){
   let body='',title=''
-  if(panel==='world'){
+  if(panel==='settings'){
+   title='Sound & motion'
+   const rows=[['sound','Sound',enabled],['music','Music',musicOn],['nature','Nature sounds',soundscape.prefs.nature],['fx','Action sounds',soundscape.prefs.fx],['motion','Extra motion',soundscape.prefs.motion]]
+   body='<p>Sound turns all audio on or off. Extra motion controls the breeze, celebrations and camera moves.</p><div class="choices6">'+rows.map(([key,name,on])=>'<button type="button" role="switch" aria-checked="'+on+'" data-tour="'+key+'"><span>'+name+'</span><b>'+(on?'On':'Off')+'</b></button>').join('')+'</div>'+btn('map','Done','p5go')
+  }else if(panel==='world'){
    const w=worlds[place]
    title=w[0];body='<div class="p5location">'+islandArt(place)+'</div>'
    if(place===0)body+='<h3>Where Is Sunny’s Sun?</h3>'+btn('sunny','Open Sunny’s story '+icon('book'),'p5go')
@@ -105,8 +109,9 @@ const atlas=(()=>{
    body='<p>'+stars()+' of 14 stickers · '+(local?'Saved on this device':'Saved in this tab')+'</p><div class="p5pair">'+btn('sunny',picture('berry')+(hasBerry?'Sunny’s strawberry':'Stamp Sunny’s page'),'p5friend '+(!hasBerry?'p5missing':''))+btn(pocket.page?'readpage':'world1',icon('book')+(pocket.page?'Our forest page':'Find the magic words'),'p5friend '+(!pocket.page?'p5missing':''))+'</div><div class="p5grid">'+quests.map((q,i)=>'<div class="'+(pocket.skills.includes(i)?'':'p5missing')+'">'+friend(i)+'</div>').join('')+'</div>'
   }
   let routeSvg='<svg class="p5line" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path d="M125 124 C200 0 295 244 375 124 S545 235 625 124 S770 225 875 124 Q1035 316 750 375 C665 280 564 453 500 375 S296 479 250 375" stroke="#fff5be" stroke-width="8" stroke-dasharray="8 19"/></svg>'
-  el().innerHTML='<div class="p5ocean">'+top(btn('friends',icon('paw')+' Friends','p5light'),'<span>KAKOI CAT &amp; FRIENDS</span>',btn('stickers',countBadge(),'p5light'))+'<h1>Whisker Wonderland</h1><div class="p5archipelago">'+routeSvg+worlds.map(worldButton).join('')+'</div><div class="p5foot">'+tools()+btn('play','Free play '+icon('paw'),'p5go')+'</div></div>'+
-   (panel?'<div class="p5veil"><section role="dialog" aria-modal="true" aria-label="'+title+'" class="p5card '+(panel==='world'?'p5narrow':'')+'">'+btn('map','×','p5round p5x','Close')+'<h2>'+title+'</h2>'+body+'</section></div>':'')
+  const sail='<div class="sail6" aria-hidden="true"><svg viewBox="0 0 98 100"><path fill="#83cfd5" stroke="#ecffff" d="M4 85q10 6 17 0t17 0 17 0 17 0q8 4 19 0"/><path stroke="#99492f" stroke-width="4" d="M47 6v67"/><path fill="#fff4d2" stroke="#fff9e8" d="M41 23 12 62h29zM54 17v45h28Q74 30 54 17"/><path fill="#eb5667" stroke="none" d="M48 6h22l-6 5 6 6H48z"/><path fill="#c16b44" stroke="#ffe5b2" d="M7 69h83L73 85H24Z"/></svg></div>'
+  el().innerHTML='<div class="p5ocean">'+sail+top(btn('friends',icon('paw')+' Friends','p5light'),'<span>KAKOI CAT &amp; FRIENDS</span>',btn('stickers',countBadge(),'p5light'))+'<h1>Whisker Wonderland</h1><div class="p5archipelago">'+routeSvg+worlds.map(worldButton).join('')+'</div><div class="p5foot">'+tools()+btn('play','Free play '+icon('paw'),'p5go')+btn('settings','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m5 0h8M3 12h11m5 0h2M3 18h3m5 0h10"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>','p5round','Sound and motion')+'</div></div>'+
+   (panel?'<div class="p5veil"><section role="dialog" aria-modal="true" aria-label="'+title+'" class="p5card '+(panel==='world'||panel==='settings'?'p5narrow':'')+'">'+btn('map','×','p5round p5x','Close')+'<h2>'+title+'</h2>'+body+'</section></div>':'')
   if(el().querySelector('.p5ocean'))el().querySelector('.p5ocean').inert=!!panel
  }
  async function getStage(i,withGuest){
@@ -138,13 +143,20 @@ const atlas=(()=>{
  function go(next,read=false){
   step=next;since=t;wrong=false;heard=-1;hit=-30
   mode5('magic')
-  cues.magic=step>=10?'Sunrise':step>=3?'Words':'Forest'
+  const dusk=route===1&&step>=2&&step<8
+  soundscape.forest(dusk)
+  cues.magic=step>=10?'Together':dusk?'Lanterns':step>=3?'Words':'Forest'
   if(!read){
    pocket.run=step===11?null:{step,route,mask,level}
    if(step===11)pocket.page=1+route
    save()
   }
   renderStory();tell()
+  if(step===2||step===3)presentation.transition()
+  if(step===5)soundscape.emit('gate')
+  if(step===7)soundscape.emit('page')
+  if(step===8||step===10)presentation.win(true)
+  if(step===11&&!read)presentation.win()
  }
  function tell(){
   const lines=['lost','paths',route?'flies':'flowers','gate','ask','please','offer','thanks','thankyou','share','together',route?'endflies':'endflowers']
@@ -189,7 +201,7 @@ const atlas=(()=>{
   const q=phrases[step]
   if(!q||i<0)return
   if(i===q[2]){chime(2);go(step+1)}
-  else {wrong=true;heard=-1;renderStory();speakTour('retry')}
+  else {presentation.retry();wrong=true;heard=-1;renderStory();speakTour('retry')}
  }
  async function ability(i){
   place=worlds.findIndex(w=>w[1].includes(i))
@@ -227,10 +239,12 @@ const atlas=(()=>{
   const i=skill,order=quests[i][3]
   if(done.includes(j))return
   let correct=j===order[done.length]||[3,5].includes(i)||(i===8&&j!==1&&done.length<2)
-  if(!correct){wrong=true;renderAbility();speakTour(i===0?'retry':skillLines[i]);return}
-  done.push(j);wrong=false;hit=since=t;chime(done.length)
+  if(!correct){presentation.retry();wrong=true;renderAbility();speakTour(i===0?'retry':skillLines[i]);return}
+  done.push(j);wrong=false;hit=since=t
+  if(i!==1)soundscape.emit(i===8?'tea':i===7?'leaf':'pick',done.length)
   if(done.length===order.length){
    won=true
+   presentation.win()
    if(!pocket.skills.includes(i))pocket.skills.push(i)
    save();stop()
    successAudio()
@@ -246,6 +260,14 @@ const atlas=(()=>{
   if(busy)return
   unlock()
   const j=Number(k.slice(-1))
+  if(k==='settings')return map('settings')
+  if(['nature','fx','motion'].includes(k)){
+   soundscape.toggle(k);applyPrefs();drawMap()
+   el().querySelector('[data-tour="'+k+'"]')?.focus()
+   if(k==='fx')soundscape.emit('pick')
+   return
+  }
+  if(k.startsWith('world')||k==='friends'||k==='stickers')soundscape.emit('tap')
   if(k==='map'||k==='friends'||k==='stickers')return map(k==='map'?'':k)
   if(k.startsWith('world')){place=j;return map('world')}
   if(k==='sunny'||k==='play'){
@@ -256,7 +278,10 @@ const atlas=(()=>{
   }
   if(k==='music'||k==='sound'){
    if(k==='music')toggleScore();else $('audio').onclick()
-   if(story.mode==='atlas')drawMap()
+   if(story.mode==='atlas'){
+    drawMap()
+    if(panel==='settings')el().querySelector('.choices6 [data-tour="'+k+'"]')?.focus()
+   }
    else {mode5(resumePanel);pause()}
    return
   }
@@ -270,7 +295,7 @@ const atlas=(()=>{
   if(k==='next'&&[0,3,5,6,8,10].includes(step))return go(step+1)
   if(step===1&&k.startsWith('path')){route=j;mask=0;return go(2)}
   if(step===2&&k.startsWith('collect')){
-   mask|=1<<j;chime(j+1);hit=t
+   presentation.focus($('p5pick'+j));mask|=1<<j;soundscape.emit('pick',j+1);hit=t
    if(mask===7)return go(3)
    pocket.run.mask=mask;save();renderStory();return
   }
@@ -284,8 +309,11 @@ const atlas=(()=>{
   if(['magic','ability'].includes(story.mode))
    forest.draw(dt,{step,route,mask,guest,skill,won,recent:t-hit<.54,wrong,elapsed:t-since,done})
  }
+ function applyPrefs(){
+  document.body?.classList.toggle('quiet6',presentation.reduced())
+ }
  function init(){
-  restore()
+  restore();applyPrefs()
   el().onclick=e=>{
    let b=e.target.closest('[data-tour]')
    if(b)return act5(b.dataset.tour).catch(failure)

@@ -16,11 +16,33 @@ function makeForest(){
   parent.add(mesh);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);return mesh
  }
  const terrain=group(stage),path=0xffdc92
+ presentation.groundLight(knit(path),true)
+ presentation.groundLight(knit(0x97d369),true)
+ const drift=presentation.garden(stage,true)
+ const keyLight=stage.children.find(o=>o.isDirectionalLight)
+ const rimLight=stage.children.filter(o=>o.isDirectionalLight)[1]
+ keyLight.castShadow=true;keyLight.shadow.mapSize.set(1024,1024)
+ Object.assign(keyLight.shadow.camera,{left:-4.8,right:4.8,top:4.8,bottom:-4.8,near:1,far:21})
+ keyLight.shadow.camera.updateProjectionMatrix();keyLight.shadow.bias=-.00028;keyLight.shadow.normalBias=.014
+ const moon=new T.Color(0x8088e6),day=new T.Color(0xfffcf0),evening=new T.Color(0x42337d)
+ const duskKey=new T.Color(0xffd2a4),midday=new T.Color(0xffe9c7)
+ const glow=presentation.glow
+ // Warm light from the trail fills the characters' faces, leaving the treeline cool.
+ const lantern=new T.PointLight(0xffe5bd,0,5.65,2)
+ lantern.position.set(0,2.62,2.96);stage.add(lantern)
+ const lights=group(stage)
+ for(let j=0;j<17;j++){
+  let x=5.6*sin(j*2.4),y=1.4+1.41*sin(j*7.1)
+  glow(lights,0xffca44,x,y,-2-(j%5),.7)
+ }
+ const magicGlow=glow(stage,0xffdb7d,0,1.23,-1.64,3.3)
+ let twilight=0
  bit(terrain,0x97d369,0,-.3,-2,30,.3,21,cube)
  bit(terrain,path,0,-.216,.4,4.3,.24,12)
  let seed=1212
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const fern=[0x398465,0x5db463,0x9bcc4d,0x8dd377,0x49aa81]
+ for(let c of fern)presentation.breeze(knit(c))
  const petals=[0xff7896,0xfffdde,0xffbe2c,0xbd86de]
  function bloom(q,x,y,z,r,c){
   for(let j=0;j<5;j++)bit(q,c,x+r*Math.sin(j*1.257),y+r*Math.cos(j*1.257),z,r*.84,r*.84,.7*r)
@@ -66,6 +88,7 @@ function makeForest(){
   }
   for(let [mat,matrices] of batches){
    let o=new T.InstancedMesh(geo,mat,matrices.length)
+   o.receiveShadow=true
    matrices.forEach((m,i)=>o.setMatrixAt(i,m));terrain.add(o)
   }
  }
@@ -190,49 +213,67 @@ function makeForest(){
   bit(fly,0x483956,0,.07,.06,.13,.18,.12)
   bit(fly,new T.MeshBasicMaterial({color:0xffe44c}),0,-.15,.069,.172,.185,.14)
   for(let s of [-1,1])bit(fly,0xffffff,s*.057,.1,.17,.03)
-  prizes.push({o,flower,fly})
+  const halo=glow(fly,0xffb437,0,-.14,.052,1.58)
+  prizes.push({o,flower,fly,halo})
  }
  const dust=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({color:0xfff5aa}),54)
  stage.add(dust);dust.frustumCulled=false
  const dummy=new T.Object3D()
- const shadows=[0,1].map(i=>bit(stage,new T.MeshBasicMaterial({color:0x8f5239,transparent:true,opacity:.23}),0,.035,0,.76,.018,.43))
+ const shadows=[0,1].map(i=>bit(stage,new T.MeshBasicMaterial({map:world.blob.material.map,transparent:true,depthWrite:false,opacity:.84}),0,.042,0,1.15,.68,1,new T.PlaneGeometry(2,2)).rotateX(-Math.PI/2))
  let lastGate=0
  function draw(dt,ctx){
   const {step,route,mask,guest,skill,won,recent,wrong,elapsed}=ctx
   showProp(skill,ctx.done,won,elapsed)
   let duo=skill===null&&step>=3,found=step===2,night=route===1&&found
-  const aspect=innerWidth/innerHeight,half=Math.max(innerHeight<480?3.88:found||duo?3.32:3.07,(duo?3.03:found?2.48:2.11)/aspect)
+  const aspect=innerWidth/innerHeight,half=(found?1:presentation.pull())*Math.max(innerHeight<480?3.88:found||duo?3.32:3.07,(duo?3.03:found?2.48:2.11)/aspect)
   const focus=1.3-half*(innerHeight<480?.2:aspect<.83?.11:.171)
   Object.assign(lens,{left:-half*aspect,right:half*aspect,top:half,bottom:-half})
   lens.position.set(0,focus+3.4,11);lens.lookAt(0,focus,0);lens.updateProjectionMatrix()
-  light.color.setHex(night?0x9487ff:0xfffcf0);stage.background.setHex(night?0x8177be:0xbce9ef)
-  stage.fog.color.setHex(night?0x594baf:0xfff3cf)
+  const target=skill===null&&route===1&&step>=2&&step<8?1:0
+  twilight=mix(twilight,target,presentation.reduced()?1:1-Math.exp(-dt*3.45))
+  lantern.intensity=twilight*(duo?24:17.6)
+  light.color.copy(day).lerp(moon,twilight)
+  light.groundColor.setHex(0xffddcb).lerp(evening,twilight)
+  light.intensity=1.43-.48*twilight
+  keyLight.intensity=1.89-.88*twilight;keyLight.color.copy(midday).lerp(duskKey,twilight)
+  rimLight.intensity=1.57+.57*twilight
+  rimLight.color.setHex(0xfff1be).lerp(moon,twilight)
+  stage.background.setHex(0xbce9ef).lerp(evening,twilight)
+  stage.fog.color.setHex(0xfff3cf).lerp(evening,twilight)
+  stage.fog.density=.019+.022*twilight
+  drift(0,0,twilight>.45)
+  lights.visible=twilight>.04
+  lights.children.forEach((o,j)=>o.material.opacity=twilight*(.51+.28*sin(t*2+j)))
+  magicGlow.visible=step===5||step===10
+  magicGlow.material.opacity=step===5?.91*(1-ease(elapsed/2.1)):.46
+  magicGlow.position.set(0,step===5?1.23:1.21,step===5?-1.64:.59)
   gate.visible=duo&&step<8;gate.scale.y=.8
   lastGate=step<5?0:Math.min(1,lastGate+dt*1.17)
   hinges.forEach((o,i)=>o.rotation.y=(i?-1:1)*1.54*(1-Math.cos(Math.PI*lastGate))*.5)
   let party=won||step>=10,happy=party||recent
   let x=duo?-1.59:step===0||skill!==null?-.93:0
-  let hop=happy?.21*Math.abs(Math.sin(elapsed*6))*Math.max(0,1-elapsed*.42):0
+  let hop=happy&&!presentation.reduced()?.21*Math.abs(Math.sin(elapsed*6))*Math.max(0,1-elapsed*.42):0
   let pose=happy?'Happy':skill===2?'Sad':wrong?'Look':found?'TrailWalk':step===0?'Sad':step===1?'Invite':step===5?'Wave':'Idle'
-  if(step===5)x+=.46*Math.min(1,elapsed)
+  if(step===5)x+=.46*ease(elapsed/.97)
   if(step>=6)x=-1.15
   storyPose(model,pose,dt,x,.043+hop,0,duo?.29:0,0)
-  shadows[0].position.x=x;shadows[1].visible=duo
+  shadows[0].position.x=x;shadows[0].material.opacity=.91-hop*1.65;shadows[1].visible=duo
   if(guest){
    guest.group.visible=duo
    if(duo){
-    const sx=step>=6?1.15:1.59
+    const sx=step>=6?1.15:step===5?1.59-.44*ease(elapsed/.97):1.59
     storyPose(guest,party?'Happy':step===8||step===9?'Sad':step>=5?'Invite':'Idle',dt,sx,.043+hop,0,-.29,1)
     shadows[1].position.x=sx
    }
   }
   objects.visible=found
   for(let i=0;i<3;i++){
-   const {o,fly,flower}=prizes[i]
+   const {o,fly,flower,halo}=prizes[i];halo.material.opacity=.68+.21*sin(t*3+i)
    o.visible=!(mask&1<<i)
    flower.visible=!night;fly.visible=night
    o.position.set([-1.67,0,1.67][i],(i===1?3.13:1.63)+.108*Math.sin(2*t+i*3),.46)
    o.rotation.z=.13*Math.sin(2*t+i)
+   for(let k=0;k<2;k++)fly.children[k].rotation.y=(k?1:-1)*(.45+.35*sin(16*t+i))
    if(found){
     let el=$('p5pick'+i)
     if(el){let v=o.position.clone();v.y=i===1?3.13:1.63;v.project(lens);el.style.left=(v.x+1)*50+'%';el.style.top=(1-v.y)*50+'%'}
@@ -240,14 +281,17 @@ function makeForest(){
   }
   book.visible=step===0||step>=6||skill===0||skill===4
   book.position.set(step===0||skill!==null?1.05:step===6?.54:0,skill===0&&!won?.54:step===0||skill!==null?1.48:1.15+.07*sin(t*2),.96)
+  if(step===7)book.position.x=.54-.86*ease(elapsed/.81)
+  if(step===8||step===9)book.position.x=-.32
+  if(step===10)book.position.x=-.32*(1-ease(elapsed/.82))
   book.rotation.set(-.17,.15*sin(t),.087*sin(2*t));book.scale.setScalar(step===0||skill!==null?1.13:.73)
   for(let i=0;i<dust.count;i++){
-   let u=(t*.115+i*.618)%1,r=party||night?.061:.036
-   dummy.position.set(5*Math.sin(i*37+t*.3),.22+4.17*u,Math.cos(i*7)*2-1.35)
+   let u=(t*.115+i*.618)%1,r=party||night?.044:.031
+   dummy.position.set(5*Math.sin(i*37+t*.3),.22+4.17*u,Math.cos(i*7)*1.75-2.87)
    dummy.scale.setScalar(r*Math.sin(Math.PI*u));dummy.scale.y*=1.72
    dummy.updateMatrix();dust.setMatrixAt(i,dummy.matrix)
   }
-  dust.instanceMatrix.needsUpdate=true
+  dust.visible=!presentation.reduced();dust.instanceMatrix.needsUpdate=true
   renderer.render(stage,lens)
  }
  function tapApple(x,y){

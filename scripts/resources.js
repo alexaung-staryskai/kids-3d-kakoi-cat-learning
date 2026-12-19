@@ -70,6 +70,9 @@ async function prepareResources() {
   for (const [folder,names,target] of [['music',Object.keys(cueInfo),scoreData],['story',manifest.voices,recordings]]) {
     for (const name of names) tasks.push(audio(folder + '/' + name + '.mp3').then(data => target[name] = data))
   }
+  for(const key of ['Grove','Brook','Night','Coast']){
+    tasks.push(audio('ambience/'+key+'.mp3').then(b=>soundscape.raw[key]=b))
+  }
   await Promise.all([...first,...tasks])
 }
 // Web Audio takes ownership of a buffer passed to decodeAudioData.

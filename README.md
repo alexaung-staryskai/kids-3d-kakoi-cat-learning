@@ -1,10 +1,21 @@
 # Whisker Wonderland · Kakoi Cat & Friends
 
-Phase 5 · Review build 1
+Phase 6 · Review build 1 · 19 December 2026
+
+Phases 1–5 are approved. Phase 6 is ready for review. Phase 7 covers independent device testing and optimisation.
 
 Extract the entire ZIP, keep its folders together and open **index.html** in a modern WebGL 2 browser. The game opens on the world map. Choose an island, Friends, Stickers or Free play. The game also works on an ordinary static web host under any folder. No installation, account, internet connection or build step is required for local play.
 
 **toys.html** opens the optional interactive plush toy viewer. The game and viewer share the same toy models.
+
+## Phase 6 highlights
+
+- On the map, use the sliders beside Free play to open Sound & motion. Music, nature sounds, action sounds and extra motion have their own switches. Sound mutes everything. Set the other three audio switches to Off to hear dialogue alone. Settings are stored in the browser.
+- Try Alphabet Forest → Helping paw → Kakoi’s story → Fireflies. The forest changes to twilight, lights flicker and the gate opens when Kakoi says “please”. Notice how the friends turn and listen to one another. The flowers route plays in daylight.
+- In Sunny’s story, take the brook path to hear the water. Listen for the music and nature sounds to soften during speech. The original character recordings and phonics takes are unchanged.
+- In Free play, try walking, running, jumping and finding the butterfly. Watch the shifting canopy shadows, swaying plush leaves, soft highlights, petals and hearts. Extra motion turns off decorative effects while keeping essential actions visible.
+- Three original pieces accompany activities, the firefly route and the shared ending. Their MP3s are Paws, Lanterns and Together under `resources/audio/music/`. The four stereo backgrounds under `resources/audio/ambience/` are Coast, Grove, Night and Brook. All are synthesised. The browser plays short interactive effects locally.
+- `scripts/presentation.js` handles lighting effects, reactions and celebrations. `scripts/soundscape.js` manages ambience, effects and preferences. `styles/presentation.css` contains transitions and map details. The optional music source in `tools/compose_phase6.cjs` needs Node and FFmpeg only to regenerate the new audio. Run it from the site root, then refresh the offline cache.
 
 ## Where to start
 
@@ -23,7 +34,7 @@ Extract the entire ZIP, keep its folders together and open **index.html** in a m
 
 ## Review checks
 
-The simulated hosted and direct-file runs cover the original Sunny scenes, camera, routes, characters and music, all 12 activities, both forest trails across three learning modes, retries and 14 rewards. Live browser checks cover the story, choice feedback, small-screen layout, saving and reloading. Physical phone and tablet tests and a listening review of the new dialogue are still pending.
+Hosted and direct-file simulations covered both episodes, all 12 character activities, both routes at each learning level, 14 stickers, sound selection, settings, animation, movement and saved progress. Live browser testing covered desktop and phone-size layouts, the full firefly route, the start of Sunny’s story, free play and restoring settings after reload. The new audio files passed decoding and signal checks. Final listening on phone and tablet speakers and on-device performance testing remain open.
 
 ## Project layout
 

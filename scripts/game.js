@@ -13,7 +13,7 @@ function unlock(){
  if(ac.state==='suspended'&&!paused)ac.resume().catch(()=>{})
 }
 function sound(hz,d=.146,v=.06,to=hz){
- if(!ac||!enabled||paused)return
+ if(!ac||!enabled||paused||!soundscape.prefs.fx)return
  let a=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime
  a.frequency.value=hz;a.frequency.exponentialRampToValueAtTime(to,now+d)
  g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(v,now+.014);g.gain.exponentialRampToValueAtTime(.0001,now+d)
@@ -70,6 +70,7 @@ function play(name,fade=.12){
  mode=name;act=next
 }
 function updateRig(dt){
+ presentation.clear(model)
  const moving=p.speed>.13
  let name=!p.ground?'Bound':p.land>.14?'Land':moving?p.speed>2.85?'Run':'TrailWalk':gesture||'Idle'
  play(name,name==='Land'?.055:.122)
@@ -158,7 +159,7 @@ function nextTarget(){
 function getButton(i){
  let b=world.buttons[i]
  world.burst(b.x,p.y+1.1,b.z)
- stage++;sound([587,740,880][stage-1],.37,.045)
+ stage++;soundscape.emit('pick',stage)
  if(stage===1){if(story.mode==='trail'&&!discovery.found){hint('Butterfly or brook?');readTrail()}else if(!discovery.found)inviteSearch();else hint('Follow the trail to the fork');if(automatic)target=null}
  if(stage===2){
   stopPrompt();p.touchTime=t;p.path=i===1?-1:1;route=p.path;selected=route;hint(route<0?'Follow the golden trail!':'Splish, splash! Follow the golden trail.')
@@ -169,7 +170,7 @@ function getButton(i){
  if(stage===3){
   p.vx=p.vz=p.speed=0;face('Celebrate',3);finishTime=t+3.09
   $('ending').textContent=names[idx]+' took the '+(route<0?'butterfly trail':'brook path')+' and found every button.'
-  world.burst(p.x,p.y+1.83,p.z,true)
+  world.burst(p.x,p.y+1.83,p.z,true);presentation.win()
  }
  refreshStatus()
 }
@@ -200,11 +201,12 @@ function tick(h){
   dx=selected;dz=0
  }
  let impact=simulate(p,h,dx,dz,running)
- if(impact===1)sound(321,.19,.039,725)
- if(impact===-1){sound(157,.1,.049,89);if(p.z>12&&p.z<17&&p.x>1)world.splash(p.x,p.z)}
+ if(impact===1)soundscape.emit('hop')
+ if(impact===-1){soundscape.emit('land');if(p.z>12&&p.z<17&&p.x>1)world.splash(p.x,p.z)}
  if(p.x>.4&&abs(p.z-15-.58*sin(p.x*.72))<1.47&&p.ground&&p.speed>.35&&t-lastSplash>.33){
-  lastSplash=t;world.splash(p.x,p.z);sound(593,.078,.019,882)
+  lastSplash=t;world.splash(p.x,p.z)
  }
+ soundscape.stride()
  if(remain>0){remain-=h;if(remain<=0)gesture=''}
  if(stage===1&&p.z>10.68&&!selected&&abs(p.x)<1.4&&p.speed<.18&&t>hintUntil)hint('Choose the butterfly or the brook')
  if(stage===0){
@@ -261,6 +263,7 @@ function resize(){
  camera.updateProjectionMatrix()
 }
 function frame(now){
+ presentation.tick()
  syncScore()
  let dt=clamp((now-prev)*.001,0,.099);prev=now
  if(!paused&&!loading){
@@ -274,6 +277,11 @@ function frame(now){
 }
 function failure(err){$('loading').hidden=false;$('note').textContent='Could not open the meadow. '+err.message;console.error(err)}
 function initEvents(){
+ try{enabled=localStorage.getItem('whisker.master')!=='off'}catch{}
+ if(!enabled){
+  $('waves').setAttribute('d','m16 9 6 6m-6 0 6-6')
+  $('audio').setAttribute('aria-pressed','false')
+ }
  cameraControls()
  window.addEventListener('resize',resize)
  window.addEventListener('pointerdown',unlock,{passive:true})
@@ -283,6 +291,7 @@ function initEvents(){
  $('close').onclick=()=>overlay('')
  $('fieldMusic').onclick=toggleScore
  $('audio').onclick=()=>{enabled=!enabled;unlock();if(!enabled){stopPrompt();stopNarration();stopLine()}syncScore()
+ try{localStorage.setItem('whisker.master',enabled?'on':'off')}catch{}
  $('waves').setAttribute('d',enabled?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 9 6 6m-6 0 6-6')
  $('audio').setAttribute('aria-pressed',String(enabled));sound(660)}
  $('wave').onclick=()=>{if(!discovery.active&&p.ground&&!finishTime)face('Wave',2.5)}

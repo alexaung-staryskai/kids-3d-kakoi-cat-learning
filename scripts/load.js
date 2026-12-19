@@ -16,6 +16,7 @@ async function readCharacter(s){
  geo.setIndex(access(p.indices))
  let mat=g.materials[p.material],m=mat.pbrMetallicRoughness
  let material=new T.MeshStandardMaterial({vertexColors:true,side:mat.doubleSided?T.DoubleSide:T.FrontSide,roughness:m.roughnessFactor,metalness:m.metallicFactor,map:textures[m.baseColorTexture?.index]||null})
+ if(typeof presentation!=='undefined')presentation.plush(material,mat.name)
  let mesh=new T.SkinnedMesh(geo,material);mesh.bind(skel,new T.Matrix4());mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;group.add(mesh);return mesh})
  let clips=g.animations.map(a=>new T.AnimationClip(a.name,-1,a.channels.map(c=>{
  let {node,path}=c.target,S=a.samplers[c.sampler],type=path=='rotation'?T.QuaternionKeyframeTrack:T.VectorKeyframeTrack

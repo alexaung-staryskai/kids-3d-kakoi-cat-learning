@@ -81,7 +81,7 @@ function findButterfly(){
  $('actor').disabled=true
  $('quest').disabled=true
  world.burst(p.x,p.y+1.52,p.z,true)
- sound(784,.29,.071,1046)
+ soundscape.emit('wings');presentation.win(true)
  refreshStatus()
 }
 function resetDiscovery(){

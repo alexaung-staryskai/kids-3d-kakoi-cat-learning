@@ -61,6 +61,7 @@ async function home(){
  story=fresh(saved?.level||0);enter('cover')
 }
 function releaseFace(){
+ presentation.clear(model)
  for(let b of ['Jaw','Gasp'])model.map[b].quaternion.identity()
  model.q=null
 }
@@ -128,7 +129,7 @@ function enter(m){
  if(m==='hunt')story.pop=-10
  if(m==='rise'){story.catch=0;story.song=false}
  if(m==='make'){story.fit=story.fit||0}
- if(m==='page'){atlas.recordSunny();story.readAt=t;story.event=0}
+ if(m==='page'){soundscape.emit('page');atlas.recordSunny();story.readAt=t;story.event=0}
  checkpoint();paint();drawStory(0)
  if(m!=='cover'&&m!=='stop'&&m!=='end'&&m!=='blend')replay(false)
 }
@@ -146,7 +147,7 @@ function replay(manual=true){
  if(m==='place'&&manual)say('Put the sun above the tree.','warm')
  if(m==='rise')say('You brought the sun back! Now my picnic’s flying!','yay',1)
  if(m==='sunny')sing()
- if(m==='page'){atlas.recordSunny();story.readAt=t;story.event=0;story.lit=false;say(routeLine(),story.route<0?'butterfly':'yay');paint()}
+ if(m==='page'){soundscape.emit('page');atlas.recordSunny();story.readAt=t;story.event=0;story.lit=false;say(routeLine(),story.route<0?'butterfly':'yay');paint()}
 }
 function routeLine(){return story.route<0?'We followed a butterfly.':'We splashed in the brook.'}
 function sing(){
@@ -163,7 +164,8 @@ function hear(i,first=false){
 function collect(i){
  if(story.mode!=='hunt')return
  if(i<story.found){hear(i);return}
- if(i!==story.found){story.message=['Can you find the snake?','Look for the umbrella.','Find the bird’s nest.'][story.found];paint();replay(false);return}
+ if(i!==story.found){presentation.retry();story.message=['Can you find the snake?','Look for the umbrella.','Find the bird’s nest.'][story.found];paint();replay(false);return}
+ presentation.focus($('props').querySelector('[data-do=pick'+i+']'))
  story.found++;story.pop=t;story.last=i;story.message=['S  ·  Snake','U  ·  Up!','N  ·  Nest'][i];story.cue=''
  hear(i,true);let v=set.items[i].getWorldPosition(vec());world.burst(v.x,v.y+1.2,-v.z)
  checkpoint();paint()
@@ -173,6 +175,7 @@ function solve(answer){
  if(m!=='make'&&m!=='place')return
  let correct=m==='place'?'above':story.level===0?'sun':'SUN'[story.fit]
  if(answer!==correct){
+  presentation.retry()
   if(answer==='moon'){story.owl=t;story.message='Hello, moon! Let’s find the warm sun.';say(story.message,'moon')}
   else {story.message=m==='place'?'Try higher, above the leaves.':'Listen again. Which sound comes next?';say(story.message,'try')}
   story.choice='retry';paint();checkpoint();return
@@ -208,17 +211,17 @@ function doStory(k){
  if(k==='mute'){ $('audio').onclick();if(!enabled)stopNarration();paint();return }
  if(k.startsWith('level')){story.level=Number(k.slice(-1));paint();chime(story.level);return}
  if(k==='start'||k==='again'){story=fresh(story.level);enter('cold');return}
- if(k==='blanket'){enter('unfold');chime();return}
+ if(k==='blanket'){enter('unfold');soundscape.emit('page');return}
  if(k==='go')return beginTrail()
  if(k.startsWith('pick'))return collect(+k.slice(-1))
  if(k.startsWith('hear'))return hear(+k.slice(-1))
  if(k==='fit'&&story.found===3)return enter('make')
  if(k.startsWith('answer-'))return solve(k.slice(7))
  if(k==='catch'&&!story.catch){story.catch=Math.max(t,story.since+1.4);chime(2);world.burst(0,1.3,21);return}
- if(k==='tickle'){story.giggle=t;say('','tickle',1);world.burst(1.32,2.38,22);story.song=false;return}
+ if(k==='tickle'){presentation.win(true);story.giggle=t;say('','tickle',1);world.burst(1.32,2.38,22);story.song=false;return}
  if(k==='page')return enter('page')
  if(k==='stamp'&&!story.stamp){
-  hasBerry=true
+  presentation.win(true);soundscape.emit('stamp');hasBerry=true
   try{localStorage.setItem(stickerKey,'1')}catch{}
   story.stamp=true;checkpoint();story.readAt=0;story.lit=true;paint();say('','berry',1);world.burst(0,2,21,true);chime(3);return}
  if(k==='close'){checkpoint();enter('end');return}
@@ -243,6 +246,7 @@ function tapStage(e){
  if(hit(sunny.group)&&m==='cover')return doStory('start')
 }
 function storyPose(r,name,dt,x,y,z,yaw,who){
+ presentation.clear(r)
  let a=r.actions[name]
  if(r.storyAction!==a||r===model&&act!==a){
   r.mixer.stopAllAction()
@@ -258,6 +262,7 @@ function storyPose(r,name,dt,x,y,z,yaw,who){
   const open=speechLevel()*(name==='Sad'?.165:.238)
   for(const b of ['Jaw','Gasp'])r.map[b].rotation.x=open
  }
+ presentation.react(r,name,who)
  r.group.position.set(x,y,z);r.group.rotation.set(0,yaw,0)
 }
 function sequence(){
@@ -274,7 +279,7 @@ function sequence(){
   if(elapsed>3.60&&story.talking<=t){enter('rise');return true}
  }
  if(m==='rise'){
-  if(a>1.16&&!story.event){story.event=1;world.burst(0,3.53,22,true);chime(2)}
+  if(a>1.16&&!story.event){story.event=1;world.burst(0,3.53,22,true);presentation.win()}
   if(!story.catch&&a>4.9)story.catch=t
   if(story.catch&&t-story.catch>.8&&a>3.25){enter('sunny');return true}
  }
@@ -313,7 +318,7 @@ function drawStory(dt){
  const half=stacked?cardFrame.half:puzzle?Math.max(3.46,4.65/Math.max(.45,camera.aspect-cardRatio)):Math.max(3.46,3.61/camera.aspect)
  let z=8.8,y=final?(small?-.84:.11):hunt?1.42:1.32
  if(stacked)y=1.38
- camera.position.set(0,k+3.52,z-22);camera.lookAt(0,k+y,-22);camera.zoom=8.99*Math.tan(camera.fov*PI/360)/half;camera.updateProjectionMatrix()
+ camera.position.set(0,k+3.52,z-22);camera.lookAt(0,k+y,-22);camera.zoom=8.99*Math.tan(camera.fov*PI/360)/half/(cover||cold?presentation.pull():1);camera.updateProjectionMatrix()
  if(stacked){
   camera.projectionMatrix.elements[9]=cardFrame.shift
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
@@ -328,6 +333,10 @@ function drawStory(dt){
  s.flower.visible=!hunt&&!puzzle&&!final
  s.flower.position.x=cold?-.22:.05
  s.bloom.rotation.z=.16*sin(t*2.8)
+ s.tree.rotation.z=presentation.reduced()?0:.035*sin(t*1.7)
+ s.flower.rotation.z=presentation.reduced()?0:.052*sin(2*t)
+ if(!s.halo6)s.halo6=presentation.glow(s.sun,0xffd060,0,0,-.22,5.4)
+ s.halo6.material.opacity=.42+.21*warm
  s.petals.forEach((q,i)=>{
   let ang=i*PI*2/11,r=.115+.221*warm
   q.position.set(r*sin(ang),r*cos(ang)+.223*(1-warm),.175*(1-warm))

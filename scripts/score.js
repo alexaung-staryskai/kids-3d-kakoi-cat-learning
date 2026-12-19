@@ -10,8 +10,9 @@ function toggleScore(){
  syncScore()
 }
 function syncScore(){
+ soundscape.sync()
  if(!ac||!ac.createGain)return
- let cue=enabled&&musicOn&&!document.hidden?cues[story.mode]||'':''
+ let cue=enabled&&musicOn&&!document.hidden&&!paused?cues[story.mode]||'':''
  if(!musicBus){musicBus=ac.createGain();musicBus.gain.value=0;musicBus.connect(ac.destination)}
  const phonics=/^[SUN](?:sound|lesson|name)$/.test(story.spoken||'')||
   (story.spoken==='story_snake'&&ac.currentTime-story.lineAt<1.66)
@@ -45,4 +46,4 @@ function speechLevel(){
  let f=Math.max(0,(ac.currentTime-story.lineAt)*48),i=Math.floor(f)
  return mix(story.env[i]||0,story.env[i+1]||0,f-i)
 }
-Object.assign(cues,{atlas:'Atlas',ability:'Puzzle',magic:'Forest'})
+Object.assign(cues,{atlas:'Atlas',ability:'Paws',magic:'Forest'})
