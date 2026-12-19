@@ -1,4 +1,14 @@
-# Phase 7 · Island dialogue fix
+# Phase 7 · Mac map music
+
+## Mac verification
+
+The production map showed Music on but was silent in an existing Safari tab. Fresh launches could play normally. The exact cause of the intermittent silence was not established.
+
+On the updated local build, audio captures confirmed the map melody in macOS Safari and Google Chrome after Play with sound. Safari resumed after a tab switch and Chrome resumed after turning music off and back on. All 44 automated runs passed, including the Mac music checks for blocked playback, media errors, mute and transitions to island activities. The previous phone and tablet player is unchanged. The owner confirmed iPhone and iPad audio was working before this change.
+
+To inspect playback locally, append `?soundcheck` to the URL. On a Mac the map displays the Atlas playback time. If the direct player fails, the Web Audio meter appears instead.
+
+## Previous island dialogue release
 
 ## Opening dialogue and replay
 

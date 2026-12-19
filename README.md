@@ -1,6 +1,6 @@
 # Whisker Wonderland · Kakoi Cat & Friends
 
-Phase 7 · Island dialogue fix · Full game · 19 December 2026
+Phase 7 · Mac map music · Full game · 19 December 2026
 
 Phases 1–6 are approved. Phase 7 is in device review. See [QA.md](QA.md) for the iPad and iPhone tests, measured improvements and remaining checks.
 
@@ -16,7 +16,7 @@ The 12 friend activities and Kakoi’s story now load their opening voice with t
 
 The map opens before the 3D models load. Selecting a scene downloads its characters. If a model fails to load, choose Back to map and try again. On slower devices the game can lower the 3D drawing resolution and restore it when performance improves. Camera zoom still starts at 0.75×. The loading bar sits above the controls, and foreground scenery clears during the quiz.
 
-On iPad and iPhone, Play with sound starts the preloaded music through a direct media player. The same player handles story dialogue, phonics and character recordings. It pauses the score during speech and resumes it afterward. Open Sound & motion from the map to test Kakoi’s voice or switch players. Desktop browsers keep the existing mix.
+On iPad and iPhone, Play with sound starts the preloaded music through a direct media player. The same player handles story dialogue, phonics and character recordings. It pauses the score during speech and resumes it afterward. Open Sound & motion from the map to test Kakoi’s voice or switch players. On Mac, the map plays the original Atlas MP3 directly when you select **Play with sound** with music enabled. It pauses while the tab is hidden or an activity is open. The game switches to Web Audio if playback stalls. The music button still remembers your preference.
 
 ## Speech and star reactions
 

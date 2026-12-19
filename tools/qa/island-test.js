@@ -11,6 +11,7 @@
  const load=global.fetch
  global.fetch=(url,options)=>url.endsWith('p5_a4book.mp3')?Promise.resolve({ok:false,status:503}):load(url,options)
  $('playSound').onclick();await flush()
+ const atlasPlayer=macMapMusic.available?global.instance:null
  const expect=async (clip,replay=false)=>{
   await flush();syncScore();await flush()
   const id='p5_'+clip
@@ -40,6 +41,7 @@
    const n=global.instance?.history.length||0
    await atlas.act('skill'+i)
    await expect(clips[i])
+   if(atlasPlayer)assert(atlasPlayer.paused)
    if(mobile)assert.equal(instance.history.length,n+1,'Map restarted before dialogue')
    const stale=voiceSource.onended
    await atlas.act('listen');stale()
@@ -51,6 +53,7 @@
    if(i===0)await atlas.act('try0')
    await atlas.act('map');syncScore();await flush()
    assert(!voiceSource)
+   if(atlasPlayer)assert(!atlasPlayer.paused&&atlasPlayer.loop)
   }
  }
  await atlas.act('world1');await atlas.act('begin');await expect('lost')

@@ -9,12 +9,73 @@ function toggleScore(){
  $('fieldMusic').textContent=musicLabel()
  syncScore()
 }
+// On desktop Macs give Atlas its own gesture-started player. It never
+// shares the mobile player or its seek position with spoken recordings.
+const macMapMusic=(()=>{
+ const nav=window.navigator||{}
+ const mac=!!window.Audio&&!phoneAudio.supported&&
+  (/^Mac/.test(nav.platform||'')||/Macintosh/i.test(nav.userAgent||''))
+ let url='',song=null,wanted=false,fallback=false,attempt=0,probe
+ function cache(bytes){
+  if(!mac||url)return
+  try{url=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}))}catch{}
+ }
+ function stop(){
+  ++attempt;clearTimeout(probe)
+  if(song){
+   song.onpause=song.onerror=song.onended=null
+   song.pause()
+  }
+ }
+ function play(){
+  const id=++attempt
+  function recover(){
+   if(id!==attempt||!wanted||document.hidden)return
+   fallback=true
+   stop()
+   syncScore()
+  }
+  try{
+   if(!song){
+    song=new Audio()
+    song.src=url
+    song.loop=true
+    song.volume=.68
+   }
+   let before=song.currentTime
+   const check=()=>{
+    if(id!==attempt||!wanted||document.hidden)return
+    if(song.paused||song.currentTime===before)return recover()
+    before=song.currentTime
+    probe=setTimeout(check,2500)
+   }
+   song.onerror=song.onended=recover
+   song.onpause=()=>{if(song.paused)recover()}
+   song.play()?.catch(recover)
+   probe=setTimeout(check,2500)
+  }catch{recover()}
+ }
+ function sync(cue){
+  if(!mac||!url)return false
+  const next=cue==='Atlas'
+  if(wanted!==next){
+   wanted=next;fallback=false
+   if(next)play()
+   else stop()
+  }
+  return wanted&&!fallback
+ }
+ function status(){
+  return wanted&&!fallback&&song?'Atlas · '+song.currentTime.toFixed(1)+' s'+(song.paused?' · paused':''):''
+ }
+ return {available:mac,cache,sync,status}
+})()
 function syncScore(){
  if(!screenAudio.active())return
  soundscape.sync()
  let cue=enabled&&musicOn&&!document.hidden&&!paused&&!atlas.preparing()?cues[story.mode]||'':''
  phoneAudio.score(cue)
- if(phoneAudio.active())cue=''
+ if(phoneAudio.active()||macMapMusic.sync(cue))cue=''
  if(!ac||!ac.createGain)return
  if(!musicBus){musicBus=ac.createGain();musicBus.gain.value=0;musicBus.connect(screenAudio.output())}
  const phonics=/^[SUN](?:sound|lesson|name)$/.test(story.spoken||'')||

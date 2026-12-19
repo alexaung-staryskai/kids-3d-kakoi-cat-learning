@@ -18,7 +18,10 @@ const screenAudio=(()=>{
    let lastVoice='',voicePeak=0
    setInterval(()=>{
     if(phoneAudio.active()||voiceSource?.elapsed!=null)return
-    display.hidden=false;meter.getFloatTimeDomainData(wave)
+    display.hidden=false
+    const mapStatus=macMapMusic.status()
+    if(mapStatus){display.textContent='Map player · '+mapStatus;return}
+    meter.getFloatTimeDomainData(wave)
     let high=0
     for(let v of wave)high=Math.max(high,Math.abs(v))
     if(voiceSource&&story.spoken){
@@ -80,7 +83,7 @@ const screenAudio=(()=>{
  }
  async function mapSounds(){
   await Promise.all(['music/Atlas','ambience/Coast'].map(async key=>{
-   try{const b=await raw(key);if(key==='music/Atlas')phoneAudio.cache(b)}catch(err){console.warn('Will retry on Play',err.message)}
+   try{const b=await raw(key);if(key==='music/Atlas'){phoneAudio.cache(b);macMapMusic.cache(b)}}catch(err){console.warn('Will retry on Play',err.message)}
    bootStep('Preparing the map sounds')
   }))
  }
@@ -219,7 +222,8 @@ const screenAudio=(()=>{
   for(const type of ['click','touchend','keydown'])window.addEventListener(type,()=>{
    if(opened&&enabled&&ac&&ac.state!=='running'&&!paused)unlock()
   },{capture:true,passive:true})
-  window.addEventListener('pageshow',()=>{if(opened&&enabled)unlock()})
+  window.addEventListener('pageshow',()=>{if(opened&&enabled){unlock();if(macMapMusic.available)syncScore()}})
+  window.addEventListener('pagehide',()=>macMapMusic.sync(''))
   window.addEventListener('pagehide',phoneAudio.release)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)phoneAudio.release();else unlock()})
  }
