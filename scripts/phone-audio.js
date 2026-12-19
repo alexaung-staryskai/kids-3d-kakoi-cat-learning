@@ -1,8 +1,14 @@
-// Keep a single, gesture-started media element for iPhone. Spoken lines take
+// Keep a single, gesture-started media element for iPhone and iPad. Spoken lines take
 // priority over the soundtrack. Both work even if Web Audio stops advancing.
 const phoneAudio=(()=>{
  const query=new URLSearchParams(location.search)
- const supported=!!window.Audio&&(/iPhone|iPod/i.test(window.navigator?.userAgent||'')||
+ const {userAgent='',platform='',maxTouchPoints=0}=window.navigator||{}
+ // iPadOS can advertise the desktop Safari identity. Require multitouch
+ // with the Mac identity so ordinary Macs and touch PCs keep Web Audio.
+ const ipad=/iPad/i.test(userAgent)||platform==='iPad'||
+  (maxTouchPoints>1&&(platform==='MacIntel'||/Macintosh/i.test(userAgent)))||
+  (query.has('soundcheck')&&query.has('ipad'))
+ const supported=!!window.Audio&&(ipad||/iPhone|iPod/i.test(userAgent)||
   (query.has('soundcheck')&&query.has('phone')))
  let native=supported,player=null,session=null,previousType
  let current='',url='',part=null,lastSong='',position=0,request=0
@@ -14,7 +20,7 @@ const phoneAudio=(()=>{
    try{
     const api=window.navigator?.audioSession
     if(api){previousType=api.type;api.type='playback';session=api}
-   }catch{} // Optional on older iPhones.
+   }catch{} // Optional on older devices.
   }
   if(!player){
    player=new Audio()
@@ -108,7 +114,7 @@ const phoneAudio=(()=>{
  }
  function options(){
   if(!supported||!enabled)return ''
-  return native?'Use Web Audio':'Use iPhone audio'
+  return native?'Use Web Audio':ipad?'Use iPad audio':'Use iPhone audio'
  }
  function toggle(){
   stop();screenAudio.dismiss();native=!native
